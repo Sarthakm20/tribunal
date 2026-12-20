@@ -1,0 +1,24 @@
+# The Tribunal
+
+A decision is put before a panel of agents. Four advocates argue it — two defend, two prosecute. Three judges then rule **alone**, each by a different standard, and the app shows the three verdicts **side by side, never combined**. The final judgment stays with the reader.
+
+The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Targaryen? (HBO's *Game of Thrones*, up to Season 8, Episode 6.)
+
+Built for the Agentic Software Engineering course at Plaksha University, by directing the OpenCode coding agent.
+
+- **Deployed app:** _not deployed yet_
+- **Status:** Phase 1, foundation (see `docs/PLAN.md`)
+
+## Where to look
+
+| If you want to know… | Read |
+|---|---|
+| What the app must do, and how each requirement is checked | [`SPEC.md`](SPEC.md) |
+| What the coding agent is told about this project | [`AGENTS.md`](AGENTS.md) (the context file) |
+| Why the main choices were made | [`docs/decisions/`](docs/decisions/) |
+| How each agent turn is run, checked, and committed | [`docs/PROCESS.md`](docs/PROCESS.md) |
+| Every agent turn: prompt, output, verification | [`docs/turns/`](docs/turns/) |
+| The phases and their status | [`docs/PLAN.md`](docs/PLAN.md) |
+| The case text the agents receive | [`assets/`](assets/) |
+
+The git history is part of the record: every agent run has a commit before it (the prompt) and a commit after it (the verified result).
