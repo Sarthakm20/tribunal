@@ -23,3 +23,6 @@ OpenCode uses `google/gemini-3.8-flash`, pinned in `opencode.json`. It is the ne
 - The model behind each turn is named in its turn record: turn 001 = GLM 5.3 free, turn 002 onward = Gemini 3.8 Flash.
 - Google's free tier may use prompts to improve its products. Nothing in this repository is secret; keys never enter prompts (AGENTS.md rule 5).
 - The deployed app's model (`TRIBUNAL_MODEL`, SPEC Q1) remains a separate decision. The course names OpenRouter for the app.
+
+## Update — 2026-12-21, same day
+Turn 002's first attempt stopped after 5 tool calls: **the free tier allows only 20 requests per day for `gemini-3.8-flash`** (error in `docs/turns/002-output-attempt1.md`). A coding turn needs far more than that, so this model cannot carry the build on the free tier. The next model choice is a new decision.
