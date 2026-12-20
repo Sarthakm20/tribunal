@@ -41,5 +41,5 @@ Prefixes: `spec:`, `context:`, `docs:`, `assets:`, `turn NNN: prepare`, `turn NN
 
 - Version: 1.19.6, installed with `npm install -g opencode-ai`.
 - Invocation: `opencode run "$(cat docs/turns/NNN-prompt.md)"` from the repository root, so OpenCode reads `AGENTS.md`.
-- Model used by OpenCode: `openrouter/anthropic/claude-sonnet-5.5`, pinned in `opencode.json` (decided 2026-12-21). A fixed version rather than a `~latest` alias, so every turn in this record was built by the same model. Sonnet over Opus for cost; Opus is the fallback if a turn's result is repeatedly rejected.
+- Model used by OpenCode: `openrouter/z-ai/glm-5.3:free`, pinned in `opencode.json` (see decision 0005). A fixed version rather than a `~latest` alias, so it is clear which model built each turn. Every turn record names the model that ran it; if the model changes, the change gets its own commit and decision record first.
 - Guard rails in `opencode.json`: the agent may not run `git commit`, `git push`, `git config`, `git reset`, or `git checkout`. Commits belong to the operator, so the before/after commits around each turn stay trustworthy.
