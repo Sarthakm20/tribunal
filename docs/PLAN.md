@@ -4,9 +4,10 @@ Phases and turns. Status is updated as each turn lands; the turn records in `doc
 
 | Phase | Turn | Goal | Requirements | Target | Status |
 |---|---|---|---|---|---|
-| 0. Setup | — | Public repo, OpenCode installed, OpenRouter key available to OpenCode | — | 21.12 | Repo and OpenCode done; key pending |
-| 1. Foundation | — | `SPEC.md`, `AGENTS.md`, case assets, decision records, process docs | — | **22.12 12:00 checkpoint** | In progress |
-| 2. Skeleton | 001 | Next.js + TypeScript + Tailwind + Vitest + ESLint; scripts from AGENTS.md; a home page that says what the Tribunal is; first deploy to Vercel | NFR-2 | 22.12 | Not started |
+| 0. Setup | — | Public repo, OpenCode installed, OpenRouter key available to OpenCode | — | 21.12 | Done (free model, decision 0005) |
+| 1. Foundation | — | `SPEC.md`, `AGENTS.md`, case assets, decision records, process docs | — | **22.12 12:00 checkpoint** | Done |
+| 2. Skeleton | 001 | Next.js + TypeScript + Tailwind + Vitest + ESLint; scripts from AGENTS.md; a home page that says what the Tribunal is | NFR-2 | 22.12 | **Done**, accepted (`docs/turns/001.md`) |
+| 2b. First deploy | — | Owner imports the repo into Vercel; record the URL in README | — | 22.12 | Not started (owner step) |
 | 3. Case data and output formats | 002 | Load assets; charge sheet parser + validation; Zod schemas for advocate and judge outputs; tests | FR-1.2–1.4, FR-3.x | 22.12 | Not started |
 | 4. Prompt builders | 003 | Advocate and judge prompt builders; isolation tests | FR-2.2–2.4, NFR-3 | 23.12 | Not started |
 | 5. Running the case | 004 | OpenRouter client + fake; agent executor with one format retry; Drizzle schema on Neon; run + agent API routes; status derivation; timeout | FR-2.x, FR-4.x | 23.12 | Not started |

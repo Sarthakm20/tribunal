@@ -17,6 +17,9 @@ next-env.d.ts
 # test and coverage output
 coverage/
 
+# npm debug logs
+npm-debug.log*
+
 # deployment
 .vercel/
 
