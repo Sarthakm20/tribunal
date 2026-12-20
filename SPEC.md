@@ -272,7 +272,7 @@ Each line can be checked by someone other than the builder.
 | # | Question | Default until decided |
 |---|---|---|
 | Q1 | Which OpenRouter model for the 7 agents? Needs reliable JSON output, good reasoning, low cost. | Decide in Phase 5 after a test call; record in a decision. |
-| Q2 | Which model does OpenCode itself use to build the app? | **Decided 2026-12-21:** `z-ai/glm-5.3:free` via OpenRouter, pinned in `opencode.json` (decision 0005). |
+| Q2 | Which model does OpenCode itself use to build the app? | **Decided 2026-12-21:** `google/gemini-3.8-flash` from turn 002 (decision 0006); turn 001 used `z-ai/glm-5.3:free` (decision 0005). |
 | Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
 
 ## 12. Change log

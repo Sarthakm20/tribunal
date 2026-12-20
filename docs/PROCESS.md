@@ -41,5 +41,5 @@ Prefixes: `spec:`, `context:`, `docs:`, `assets:`, `turn NNN: prepare`, `turn NN
 
 - Version: 1.19.6, installed with `npm install -g opencode-ai`.
 - Invocation: `opencode run "$(cat docs/turns/NNN-prompt.md)"` from the repository root, so OpenCode reads `AGENTS.md`.
-- Model used by OpenCode: `openrouter/z-ai/glm-5.3:free`, pinned in `opencode.json` (see decision 0005). A fixed version rather than a `~latest` alias, so it is clear which model built each turn. Every turn record names the model that ran it; if the model changes, the change gets its own commit and decision record first.
+- Model used by OpenCode: `google/gemini-3.8-flash` from turn 002 (decision 0006); turn 001 used `openrouter/z-ai/glm-5.3:free` (decision 0005). Pinned in `opencode.json`. A fixed version rather than a `~latest` alias, so it is clear which model built each turn. Every turn record names the model that ran it; if the model changes, the change gets its own commit and decision record first.
 - Guard rails in `opencode.json`: the agent may not run `git commit`, `git push`, `git config`, `git reset`, or `git checkout`. Commits belong to the operator, so the before/after commits around each turn stay trustworthy.
