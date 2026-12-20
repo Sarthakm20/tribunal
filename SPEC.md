@@ -1,0 +1,282 @@
+# The Tribunal — Specification
+
+| | |
+|---|---|
+| Version | 0.1 (draft for checkpoint 22.12) |
+| Status | Phase 1: foundation. No application code yet. |
+| Owner | Sarthakm20 |
+| Builder | The OpenCode coding agent, run turn by turn (see `docs/PROCESS.md`) |
+| Context file | `AGENTS.md` |
+| Case | TRB-JS-001, the Jon Snow case (`assets/`) |
+
+Each requirement has an ID (`FR-…`, `DS-…`, `NFR-…`). Every OpenCode turn names the IDs it implements, and every turn record (`docs/turns/`) says how each one was verified.
+
+---
+
+## 1. Intent
+
+A person brings a decision that someone made. The Tribunal puts it before a panel of agents: 4 advocates argue (2 defend, 2 prosecute), then 3 judges each rule **alone**, by different standards. The user gets back **3 separate verdicts, each with its reasons**.
+
+The point is what the Tribunal does **not** do. It never merges the verdicts into one answer. A system that returns one tidy verdict teaches the user to trust the machine. Three reasoned verdicts that may disagree leave the decision with the user, where it belongs.
+
+So the system succeeds when a reader can see, for each judge, **what that judge decided and why**, and can see plainly when something went wrong. It fails worst when it shows something that looks like a verdict but is not one (a blank, a default, a guess).
+
+## 2. Scope
+
+**In scope (v1)**
+- One case pack: TRB-JS-001 (charge sheet + 4 advocate profiles + 3 judge profiles), loaded from `assets/`.
+- Submitting a charge sheet in the agreed format (§4), with TRB-JS-001 preloaded.
+- One run = 4 advocate calls, then 3 judge calls, through OpenRouter.
+- A protocol page showing the run's result, kept in a database.
+- A list of past runs.
+- Deployment as a public web app.
+
+**Out of scope (v1)** — the agent must not build these
+- Any combined, majority, average or "overall" verdict, score, tally or summary across judges.
+- User accounts, login, or access control.
+- Editing advocate or judge profiles in the UI; uploading new case packs.
+- Streaming tokens to the screen; chat with the agents.
+- Real-world criminal law, the novels, interviews, fan theories as evidence (the profiles already forbid these; the app adds no other sources).
+
+## 3. Users and the main task
+
+- **Primary user:** a course participant or reviewer who wants to see how differently-grounded judges rule on the case, and why.
+- **Main task:** start a run on the charge sheet, wait about a minute, read 3 verdicts side by side, then read the reasons and arguments behind them.
+- **Reviewer task:** open a past run and check that it followed the rules (isolation, format, no merging, failures shown).
+
+## 4. The charge sheet: the agreed format
+
+A charge sheet is a Markdown document. It starts with `# Charge sheet` and has `##` sections with these exact headings, in any order:
+
+| Heading | Required | Content |
+|---|---|---|
+| `Case ID` | yes | One line, e.g. `TRB-JS-001` |
+| `Source` | yes | What counts as the factual source |
+| `Defendant` | yes | Who acted |
+| `Deceased` | no | Who was killed (case-specific) |
+| `What happened` | yes | The undisputed act |
+| `Question` | yes | The exact question the judges answer |
+| `Allowed verdicts` | yes | In v1 must read exactly `JUSTIFIED or NOT JUSTIFIED` |
+| `Type of judgment` | yes | What kind of judgment (moral and political, not legal) |
+| `Agreed facts` | yes | A bullet list, at least 1 item |
+| `Open questions` | no | A bullet list |
+| `Note to the judges` | no | Free text |
+| `Rules for using evidence` | no | A bullet list |
+| `Not allowed as evidence` | no | Free text |
+
+`assets/charge-sheets/TRB-JS-001.md` is the reference example and must always pass validation.
+
+- **FR-1.1** The charge sheet editor opens preloaded with TRB-JS-001, word for word from the asset file.
+- **FR-1.2** On submit, the server validates the charge sheet against this format. If it fails, the user sees **every** problem at once (e.g. "Missing section: Question", "Agreed facts has no bullet items", "Allowed verdicts must be exactly: JUSTIFIED or NOT JUSTIFIED"), next to the editor. No run is created.
+- **FR-1.3** Headings outside the table are allowed and kept in the text, but do not count toward validation.
+- **FR-1.4** The exact charge sheet text that was submitted is stored with the run, and is the text every agent receives.
+
+## 5. A run
+
+### 5.1 Order and isolation
+
+- **FR-2.1** A run has 7 agents: advocates `jon-snow`, `tyrion-lannister`, `daenerys-targaryen`, `grey-worm`; judges `judge-a`, `judge-b`, `judge-c`.
+- **FR-2.2** Stage 1: the 4 advocates run, each as its **own** LLM request with a fresh message list. Each receives: its profile, the charge sheet, and the advocate output format. Nothing else — no other advocate's output.
+- **FR-2.3** Stage 2 starts only when all 4 advocates have status `ok`. The 3 judges then run, each as its own LLM request with a fresh message list. Each receives: its profile, the charge sheet, the 4 advocate outputs, and the judge output format. **Never another judge's output.**
+- **FR-2.4** Isolation is enforced by the code that builds prompts, not by convention: the judge prompt builder takes no argument through which another judge's output could arrive, and a test proves it (§9).
+- **FR-2.5** If any advocate ends `failed`, no judge runs. The judges are shown as `not run`, with the name of the advocate that failed.
+- **FR-2.6** The exact prompt sent to each agent (system + user messages) is stored with that agent's result, so a reviewer can check isolation on any past run.
+
+### 5.2 What each agent must return
+
+Agents return JSON. The server checks it against a schema. The schemas below are the contract; the prompt builder explains them to the model in plain words alongside the course's output format (`assets/formats/`).
+
+**Advocate output** (FR-3.1)
+```json
+{
+  "position": "One sentence: was the killing justified, and why.",
+  "points": [
+    { "point": "…", "facts": "The charge-sheet facts that back it." },
+    { "point": "…", "facts": "…" },
+    { "point": "…", "facts": "…" }
+  ],
+  "strongest_point_against": { "statement": "…", "answer": "…" },
+  "doubt": "One unclear fact or one 'what if' that could change the outcome.",
+  "closing": "120 words or fewer."
+}
+```
+Rules: every string non-empty after trimming; `points` has **exactly 3** items; `closing` has **≤ 120 words** (words = runs of non-space characters).
+
+**Judge output** (FR-3.2)
+```json
+{
+  "verdict": "JUSTIFIED",
+  "main_principle": "The principle from the profile that matters most.",
+  "reasons": [
+    { "reason": "…", "facts": "The facts it rests on." },
+    { "reason": "…", "facts": "…" }
+  ],
+  "strongest_objection": { "statement": "…", "answer": "…" },
+  "doubt": "The assumption that would most likely flip the verdict if wrong."
+}
+```
+Rules: `verdict` is **exactly** `"JUSTIFIED"` or `"NOT JUSTIFIED"` — no other spelling, case, or extra words; `reasons` has **at least 2** items; every string non-empty after trimming.
+
+- **FR-3.3** Extra fields in the model's JSON are dropped, not shown.
+- **FR-3.4** The JSON may arrive wrapped in a Markdown code fence; the server strips one surrounding fence before parsing. It does no other repair.
+
+### 5.3 Failure is shown as failure
+
+This section matters most. **A failed agent must never appear as a verdict or an argument.**
+
+- **FR-4.1** Each agent has a status: `pending` → `running` → `ok` | `failed`.
+- **FR-4.2** If the model's output is not valid JSON or breaks the schema, the server retries **once**, telling the model exactly what was wrong. If the second attempt also fails, the agent is `failed`.
+- **FR-4.3** Network errors, provider errors, timeouts, an empty response, or a missing API key make the agent `failed` at once. These are not retried; only format errors get the one retry of FR-4.2.
+- **FR-4.4** A `failed` agent stores: the error in plain words (e.g. "Output broke the format: `reasons` has 1 item, needs at least 2"), the raw model output if any, and the attempt count.
+- **FR-4.5** There is **no default verdict** anywhere in the code: no fallback value, no "UNDECIDED" shown as a ruling, no copying a verdict from another judge, no inferring one from free text.
+- **FR-4.6** An agent stuck in `running` for more than 5 minutes is shown as `failed` with the reason "Timed out: no result after 5 minutes".
+- **FR-4.7** Run status is derived from agent statuses, never stored on its own: `failed` if any agent is `failed`; otherwise `complete` if all 7 are `ok`; otherwise `running`. A judge that is still `pending` after an advocate failed is displayed as "not run" (FR-2.5); that is a display state, not a stored status.
+- **FR-4.8** A run that is `failed` still shows everything that did succeed (e.g. 2 judges' rulings when the third failed), each marked clearly, with the failed part shown as failed. The page never hides a failure to make the result look complete.
+
+### 5.4 The protocol never merges
+
+- **FR-5.1** The protocol shows the 3 judges' verdicts **side by side**, in the fixed order A, B, C — never sorted or grouped by verdict.
+- **FR-5.2** Nothing on any page, in any API response, or in any stored field counts, combines, averages, or summarises the verdicts (no "2 of 3", no "majority", no "overall").
+- **FR-5.3** The protocol shows this line near the verdicts: *"These are three separate rulings. They are not combined. The final judgment is yours."*
+- **FR-5.4** Both verdict values are displayed with the same visual weight; neither is styled as the "right" one.
+
+## 6. Architecture
+
+```
+Browser ──► Next.js app on Vercel ──► OpenRouter (LLM)
+              │ pages (React)
+              │ API routes (run orchestration, validation)
+              └──► Postgres (Neon): runs, agent results
+Git repository: github.com/Sarthakm20/tribunal
+```
+
+| Part | Choice | Why (see `docs/decisions/`) |
+|---|---|---|
+| Front end + back end | Next.js (App Router), TypeScript strict | One repo, one deploy; API routes hold the workflow |
+| Host | Vercel | Deploys from GitHub on push |
+| LLM provider | OpenRouter, Chat Completions API | Required by the course; one key, many models |
+| Model | Set by env `TRIBUNAL_MODEL`; one model for all 7 agents in v1 | Differences between judges must come from their profiles, not from different models |
+| Database | Postgres on Neon, via Drizzle ORM | Free tier, works from serverless functions |
+| Validation | Zod | One schema used for parsing, typing, and tests |
+| Tests | Vitest | Fast unit tests for parser, schemas, prompt builders |
+| Styling | Tailwind CSS | Plain, consistent layout without a design system |
+
+### 6.1 How a run executes (decision 0002)
+
+Each agent call is its **own HTTP request** to the server, so no single request runs 7 LLM calls and none hits the host's time limit.
+
+1. `POST /api/runs` — validate the charge sheet (FR-1.2); create the run and 7 agent rows (`pending`); return the run id.
+2. The run page calls `POST /api/runs/{id}/agents/{key}` for the 4 advocates in parallel.
+3. When all 4 are `ok`, the page calls the same endpoint for the 3 judges in parallel.
+4. `GET /api/runs/{id}` returns the run with every agent's status and result; the page refreshes from it every 2 s while the run is `running`.
+
+The server, not the page, enforces the rules: the agent endpoint refuses a judge while any advocate is not `ok` (HTTP 409), is idempotent (calling it for an agent that is already `ok`/`failed`/`running` returns the stored state and makes no new LLM call), and builds every prompt from stored data only.
+
+If the user closes the tab mid-run, the run stays as it was; reopening the run page resumes it (calls the endpoint for any `pending` agents). Agents stuck in `running` follow FR-4.6.
+
+### 6.2 Data
+
+`runs`: `id` (uuid), `created_at`, `case_id`, `charge_sheet` (text, exactly as submitted), `model`.
+
+`agent_results`: `id`, `run_id`, `agent_key`, `role` (`advocate` | `judge`), `status`, `attempts`, `prompt` (JSON: the messages sent), `raw_output` (text, last attempt), `output` (JSON, only when `ok`), `error` (text, only when `failed`), `started_at`, `finished_at`. Unique on (`run_id`, `agent_key`).
+
+### 6.3 Configuration
+
+| Env var | Purpose |
+|---|---|
+| `OPENROUTER_API_KEY` | Server-only. Never sent to the browser, never logged, never committed. |
+| `TRIBUNAL_MODEL` | OpenRouter model id used for all agents |
+| `DATABASE_URL` | Neon Postgres connection string |
+
+A missing variable produces a clear failure on the affected request (FR-4.3), not a crash of the whole app.
+
+## 7. Design specification
+
+The interface is specified here and judged against this text. It should teach its own use: a stranger should know what to do next without instructions.
+
+### 7.1 User flow (DS-1)
+
+1. **Home (`/`)** — reads: what the Tribunal is (2 sentences), the charge sheet editor (preloaded), one primary button **Start the tribunal**, and a link to past runs.
+2. **Invalid charge sheet** — the list of problems appears above the button; the editor keeps the user's text; the button stays available to try again.
+3. **Valid** — the user goes straight to the run page `/runs/{id}`, where agents start.
+4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
+5. **Run complete** — the 3 verdicts are on top; reasons and arguments below.
+6. **Run failed** — the run header says **Run failed**, names which agent failed and why; everything that succeeded is still shown.
+7. **Past runs (`/runs`)** — a list, newest first: date, case ID, run status, and — only for complete runs — the three verdicts listed by judge (A, B, C), never counted.
+8. **Unknown run id** — "No run with this id" and a link home.
+
+### 7.2 Information hierarchy on the run page (DS-2)
+
+1. Case ID and the exact **Question** from the charge sheet; run status.
+2. **The three rulings**, side by side (stacked on narrow screens, still in order A, B, C). Each column: judge name and focus, the verdict, the main principle. Below: reasons, strongest objection and answer, doubt.
+3. The line from FR-5.3.
+4. **The four arguments**: defence (Jon Snow, Tyrion) and prosecution (Daenerys, Grey Worm), each showing its position first; points, strongest point against, doubt and closing on expand.
+5. **The charge sheet as submitted**, collapsed by default.
+6. **For reviewers**, collapsed: per agent, the exact prompt sent, raw output, attempts, model, timings.
+
+### 7.3 Interaction model (DS-3)
+
+The user does as little as the task needs: edit the charge sheet (optional), press **Start the tribunal**, read, expand sections. No settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet.
+
+### 7.4 Feedback (DS-4)
+
+| Situation | What the user sees |
+|---|---|
+| Agent waiting | "Waiting" (judges: "Waiting for the advocates") |
+| Agent running | "Arguing…" / "Deliberating…" with elapsed seconds |
+| Agent done | Its output |
+| Agent failed | A red-bordered box: "Failed", the error in plain words, a link to the raw output. Never a verdict-shaped value. |
+| Judge not run | "Not run: advocate {name} failed" |
+| Retry happening | "Retrying: the first answer broke the format" |
+| Run complete | "Complete — 3 separate rulings" |
+| Past runs empty | "No runs yet." and a link to start one |
+| Server/API key problem | The agent fails with the plain reason ("The server has no OpenRouter API key"). |
+
+## 8. Non-functional requirements
+
+- **NFR-1** Secrets live only in environment variables. `.env*` is git-ignored. No key appears in code, logs, prompts, or responses.
+- **NFR-2** TypeScript strict mode; `npm run typecheck`, `npm run lint`, and `npm test` pass on every commit that touches code.
+- **NFR-3** The case text the agents get comes only from `assets/` and the submitted charge sheet. Prompt-builder instructions added in code are short, visible in one file, and covered by tests.
+- **NFR-4** A full run on TRB-JS-001 finishes in under 3 minutes on the chosen model in normal conditions.
+- **NFR-5** The pages work on a 375 px wide screen and on desktop.
+
+## 9. Verification
+
+Each requirement is verified by a test, by a check on the deployed app, or both. The table grows as turns land; each turn record says what it checked.
+
+| Requirement | How it is verified |
+|---|---|
+| FR-1.1–1.3 | Unit tests on the charge sheet parser: TRB-JS-001 passes; each missing required section, an empty `Agreed facts`, and a wrong `Allowed verdicts` each produce the expected error; several errors are reported together |
+| FR-2.2, 2.3, 2.4 | Unit tests on the prompt builders: advocate prompt contains no other advocate's text; judge prompt contains all 4 arguments and **no text from any other judge output** (sentinel strings injected into fake judge results never appear) |
+| FR-2.5 | Unit test: judge endpoint returns 409 while any advocate is not `ok` |
+| FR-3.1, 3.2 | Schema tests: valid examples pass; 2 or 4 points, 1 reason, 121-word closing, `"Justified"`, `"UNDECIDED"`, empty strings each fail |
+| FR-4.2–4.5 | Tests with a fake LLM client: bad JSON then good JSON → `ok` with 2 attempts; bad twice → `failed` with error; provider error → `failed`; grep for any default verdict value in `src/` returns nothing |
+| FR-4.6, 4.7 | Unit tests on the status derivation |
+| FR-5.1–5.4 | Manual check on the deployed app, recorded in a turn record with a screenshot; grep for "majority", "overall", tally logic |
+| DS-1–DS-4 | Manual walk-through of every row of §7.1 and §7.4 on the deployed app (including a forced failure with an invalid model id) |
+| NFR-1 | `git log -p` and repo search show no key; `.gitignore` covers `.env*` |
+
+## 10. Definition of done (from the course, slide 8)
+
+Each line can be checked by someone other than the builder.
+
+1. The user submits a charge sheet in the agreed format. → §4, FR-1.x
+2. 4 advocates and 3 judges run separately, and no judge sees another judge's ruling. → §5.1, FR-2.x
+3. Each output follows the required format. → §5.2, FR-3.x
+4. The protocol shows the 3 verdicts side by side, never combined. → §5.4, FR-5.x
+5. A failed run is shown as a failure, never as a verdict. → §5.3, FR-4.x
+6. The app is deployed, and the repository is public with its audit trail. → README, `docs/`
+
+## 11. Open questions
+
+| # | Question | Default until decided |
+|---|---|---|
+| Q1 | Which OpenRouter model for the 7 agents? Needs reliable JSON output, good reasoning, low cost. | Decide in Phase 5 after a test call; record in a decision. |
+| Q2 | Which model does OpenCode itself use to build the app? | Decide before turn 1; record in `docs/PROCESS.md`. |
+| Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
+
+## 12. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-21 | First draft: intent, scope, charge sheet format, run rules, output schemas, failure handling, architecture, design spec, verification plan, definition of done. |
