@@ -272,7 +272,7 @@ Each line can be checked by someone other than the builder.
 | # | Question | Default until decided |
 |---|---|---|
 | Q1 | Which OpenRouter model for the 7 agents? Needs reliable JSON output, good reasoning, low cost. | Decide in Phase 5 after a test call; record in a decision. |
-| Q2 | Which model does OpenCode itself use to build the app? | Decide before turn 1; record in `docs/PROCESS.md`. |
+| Q2 | Which model does OpenCode itself use to build the app? | **Decided 2026-12-21:** `anthropic/claude-sonnet-5.5` via OpenRouter, pinned in `opencode.json` (see `docs/PROCESS.md`). |
 | Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
 
 ## 12. Change log
