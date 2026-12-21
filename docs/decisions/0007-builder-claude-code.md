@@ -23,6 +23,12 @@ At this rate the build would not finish by 24.12. The owner has access to Claude
   - It may not read `.env` files.
 - **Isolation from the owner's personal setup:** the builder runs with `--setting-sources project` (no user-level plugins, hooks, or settings) and `--strict-mcp-config` (no MCP servers), so every turn runs on the same, recorded setup.
 - **Guard rails tested** (2026-12-21, two short builder sessions with these exact flags, before this decision was committed): `git commit` was refused; an Edit to `docs/PLAN.md` and to `assets/README.md` was refused; a shell append to `docs/PLAN.md` was refused; `npm --version`, reading `.env.example`, and writing a file under `src/` worked (the test file was then deleted). `Bash(cat:*)` was taken off the allow list because a shell redirect could get around the path rules.
+- **Guard-rail fix after turn 002, attempt 2** (operator's mistake, found by the builder):
+  - **Problem.** The rule `Edit(./assets/**)` also matched `src/lib/assets/`, so the builder could not create `src/lib/assets/load.ts`. It reported the block and asked, rather than working around it (`docs/turns/002-output-attempt2.md`).
+  - **First fix tried, and wrong.** Rules with a leading `/` (`Edit(/assets/**)` and similar) are not read relative to the repository root when loaded from `.claude/builder-settings.json`. A test session was able to add a line to `SPEC.md`, `docs/PLAN.md`, and `assets/README.md`. The operator restored the three files from git (`git diff` showed only the added `x` lines) before anything was committed.
+  - **Final rules.** Back to the `./` form, which the first tests had shown to work. `assets/` is protected through its subfolders (`./assets/advocates/**`, `./assets/judges/**`, `./assets/charge-sheets/**`, `./assets/formats/**`) plus `./assets/README.md`, so nothing matches `src/lib/assets/`.
+  - **Test.** Writing `src/lib/assets/guard-test.txt` worked. Edits to `assets/README.md`, `assets/advocates/jon-snow.md`, `docs/PLAN.md`, `SPEC.md`, and `tools/transcript-to-md.mjs` were all refused, and `git diff` on the protected paths was empty. The test file was deleted.
+  - **Lesson.** Every change to the guard rails is tested in both directions (what must be refused, what must be allowed) before a turn runs.
 - `opencode.json` is removed. Git history keeps it as the record of how turn 001 was built.
 
 ## Consequences

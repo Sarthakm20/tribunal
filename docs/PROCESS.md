@@ -53,7 +53,8 @@ claude -p "$(cat docs/turns/NNN-prompt.md)" \
 - `--settings .claude/builder-settings.json` holds the builder's model and guard rails. Only the builder loads this file, never the operator's session.
   - Model: `claude-sonnet-5-5`, pinned. Every turn record names the model; a change gets its own commit and decision record first.
   - Allowed: read, edit, `npm`, `npx`, `node`, read-only git.
-  - Denied: `git commit/push/reset/checkout/restore/rebase/config`; edits to `SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/`, `assets/`, `.claude/`, `tools/`; reading `.env` files.
+  - Denied: `git commit/push/reset/checkout/restore/rebase/config`; edits to `SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/`, the top-level `assets/` (through its subfolders and README, so `src/lib/assets/` stays writable), `.claude/`, `tools/`; reading `.env` files.
+  - Any change to these rules is tested both ways (refused and allowed cases) before the next turn (decision 0007).
 - The guard rails lower the risk; they do not make it impossible (for example, `node -e` can write any file). **The real enforcement is the operator's check after every turn:** any change under `SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/`, `assets/`, `.claude/`, or `tools/`, or any new commit, means the turn is rejected and reverted.
 - `--setting-sources project` and `--strict-mcp-config`: no user-level plugins, hooks, settings, or MCP servers, so every turn runs on the same recorded setup.
 - Context: Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`.
