@@ -39,7 +39,7 @@ Prefixes: `spec:`, `context:`, `docs:`, `assets:`, `turn NNN: prepare`, `turn NN
 
 ## Running the builder (from turn 002)
 
-Claude Code 2.1.340, run headless from the repository root:
+Claude Code (2.1.340 at the switch; the CLI updates itself, so each transcript header records the exact version), run headless from the repository root:
 
 ```
 claude -p "$(cat docs/turns/NNN-prompt.md)" \
