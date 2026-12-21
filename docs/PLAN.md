@@ -4,7 +4,7 @@ Phases and turns. Status is updated as each turn lands; the turn records in `doc
 
 | Phase | Turn | Goal | Requirements | Target | Status |
 |---|---|---|---|---|---|
-| 0. Setup | — | Public repo, OpenCode installed, OpenRouter key available to OpenCode | — | 21.12 | Done (free model, decision 0005) |
+| 0. Setup | — | Public repo and a working coding agent | — | 21.12 | Done. OpenCode with free models for turn 001 (0005, 0006); builder switched to Claude Code for turn 002 on (0007) |
 | 1. Foundation | — | `SPEC.md`, `AGENTS.md`, case assets, decision records, process docs | — | **22.12 12:00 checkpoint** | Done |
 | 2. Skeleton | 001 | Next.js + TypeScript + Tailwind + Vitest + ESLint; scripts from AGENTS.md; a home page that says what the Tribunal is | NFR-2 | 22.12 | **Done**, accepted (`docs/turns/001.md`) |
 | 2b. First deploy | — | Owner imports the repo into Vercel; record the URL in README | — | 22.12 | Not started (owner step) |

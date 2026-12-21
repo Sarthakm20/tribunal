@@ -1,8 +1,10 @@
 # AGENTS.md — context for the coding agent
 
-You are the coding agent building **the Tribunal**. Read this file and `SPEC.md` before you change anything. `SPEC.md` is the contract; this file tells you how to work in this repository. If the two ever disagree, `SPEC.md` wins — say so in your report.
+You are the coding agent (the **builder**) building **the Tribunal**. Read this file and `SPEC.md` before you change anything. `SPEC.md` is the contract; this file tells you how to work in this repository. If the two ever disagree, `SPEC.md` wins — say so in your report.
 
-Last updated: 2026-12-21 (Phase 1, before turn 1).
+This file is written for the builder session that receives a turn prompt. The operator, who prepares turns, commits, and verifies, follows `docs/PROCESS.md`.
+
+Last updated: 2026-12-21 (before turn 002, attempt 2: builder changed to Claude Code, decision 0007).
 
 ## What the project is, in four lines
 
@@ -96,3 +98,4 @@ Do not run `git commit`, `git push`, or change git config — the operator commi
 | Date | Change |
 |---|---|
 | 2026-12-21 | First version: project summary, the 6 rules, stack, layout, commands, conventions, turn protocol. |
+| 2026-12-21 | Builder changed from OpenCode to Claude Code (decision 0007). Wording made tool-neutral; added who this file is for. `CLAUDE.md` imports this file, so it stays the single context file. Rules unchanged. |

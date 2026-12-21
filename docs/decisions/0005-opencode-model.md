@@ -1,7 +1,7 @@
 # 0005 — OpenCode builds with a free model: GLM 5.3 via OpenRouter
 
 - Date: 2026-12-21
-- Status: superseded by 0006 from turn 002 on (it replaced the first choice, Claude Sonnet 5.5, before any turn ran)
+- Status: superseded by 0006, then 0007 (it replaced the first choice, Claude Sonnet 5.5, before any turn ran)
 
 ## Context
 OpenCode needs a model to write the code. The first choice, `anthropic/claude-sonnet-5.5` via OpenRouter, was refused on a test call: the OpenRouter account has no purchased credit (a key's spending limit caps spending but adds no balance). The owner chose not to pay for this project.

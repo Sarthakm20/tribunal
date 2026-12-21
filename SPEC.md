@@ -5,7 +5,7 @@
 | Version | 0.1 (draft for checkpoint 22.12) |
 | Status | Phase 1: foundation. No application code yet. |
 | Owner | Sarthakm20 |
-| Builder | The OpenCode coding agent, run turn by turn (see `docs/PROCESS.md`) |
+| Builder | A coding agent run turn by turn: OpenCode for turn 001, Claude Code from turn 002 (decision 0007, `docs/PROCESS.md`) |
 | Context file | `AGENTS.md` |
 | Case | TRB-JS-001, the Jon Snow case (`assets/`) |
 
@@ -272,7 +272,7 @@ Each line can be checked by someone other than the builder.
 | # | Question | Default until decided |
 |---|---|---|
 | Q1 | Which OpenRouter model for the 7 agents? Needs reliable JSON output, good reasoning, low cost. | Decide in Phase 5 after a test call; record in a decision. |
-| Q2 | Which model does OpenCode itself use to build the app? | **Decided 2026-12-21:** `google/gemini-3.8-flash` from turn 002 (decision 0006); turn 001 used `z-ai/glm-5.3:free` (decision 0005). |
+| Q2 | Which agent and model build the app? | **Decided 2026-12-21:** Claude Code with `claude-sonnet-5-5` from turn 002 (decision 0007); turn 001 was OpenCode with `z-ai/glm-5.3:free` (decision 0005). |
 | Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
 
 ## 12. Change log

@@ -1,7 +1,7 @@
 # 0006 — OpenCode switches to Gemini 3.8 Flash (Google AI Studio free tier)
 
 - Date: 2026-12-21
-- Status: accepted. Supersedes 0005 from turn 002 on; turn 001 was built with GLM 5.3 free.
+- Status: superseded by 0007 (the builder changed to Claude Code). It was meant to supersede 0005 from turn 002 on; turn 001 was built with GLM 5.3 free.
 
 ## Context
 Turn 001 ran on `openrouter/z-ai/glm-5.3:free` and was interrupted by an upstream rate limit (`docs/turns/001.md`). Decision 0005's exit plan named a direct provider key as the way out. The owner added a Google AI Studio key to OpenCode.

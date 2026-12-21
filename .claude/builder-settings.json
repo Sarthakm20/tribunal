@@ -1,0 +1,40 @@
+{
+  "model": "claude-sonnet-5-5",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(git checkout:*)",
+      "Bash(git restore:*)",
+      "Bash(git rebase:*)",
+      "Bash(git config:*)",
+      "Edit(./SPEC.md)",
+      "Edit(./AGENTS.md)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./README.md)",
+      "Edit(./docs/**)",
+      "Edit(./assets/**)",
+      "Edit(./.claude/**)",
+      "Edit(./tools/**)",
+      "Read(./.env)",
+      "Read(./.env.local)"
+    ]
+  }
+}

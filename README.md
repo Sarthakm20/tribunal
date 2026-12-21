@@ -4,7 +4,7 @@ A decision is put before a panel of agents. Four advocates argue it — two defe
 
 The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Targaryen? (HBO's *Game of Thrones*, up to Season 8, Episode 6.)
 
-Built for the Agentic Software Engineering course at Plaksha University, by directing the OpenCode coding agent.
+Built for the Agentic Software Engineering course at Plaksha University by directing a coding agent: OpenCode for the first turn, then Claude Code (see [decision 0007](docs/decisions/0007-builder-claude-code.md)).
 
 - **Deployed app:** _not deployed yet_
 - **Status:** Phase 1, foundation (see `docs/PLAN.md`)
