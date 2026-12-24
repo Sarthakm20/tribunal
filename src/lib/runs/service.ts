@@ -101,6 +101,7 @@ export type RunListItem = {
   id: string;
   createdAt: string;
   caseId: string;
+  version: RunRow["version"];
   status: RunStatus;
   /** Only when the run is complete, in the order A, B, C. */
   verdicts: { judge: JudgeKey; verdict: JudgeOutput["verdict"] }[] | null;
@@ -249,6 +250,7 @@ export async function listRuns(
       id: run.id,
       createdAt: run.createdAt.toISOString(),
       caseId: run.caseId,
+      version: run.version,
       status,
       verdicts,
     };

@@ -2,16 +2,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ASSETS_DIR } from "./paths";
 
-export const ADVOCATE_KEYS = [
-  "jon-snow",
-  "tyrion-lannister",
-  "daenerys-targaryen",
-  "grey-worm",
-] as const;
-export const JUDGE_KEYS = ["judge-a", "judge-b", "judge-c"] as const;
+import {
+  ADVOCATE_KEYS,
+  JUDGE_KEYS,
+  type AdvocateKey,
+  type JudgeKey,
+} from "./keys";
 
-export type AdvocateKey = (typeof ADVOCATE_KEYS)[number];
-export type JudgeKey = (typeof JUDGE_KEYS)[number];
+export { ADVOCATE_KEYS, JUDGE_KEYS };
+export type { AdvocateKey, JudgeKey };
 
 export type AdvocateProfile = {
   key: AdvocateKey;
