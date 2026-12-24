@@ -284,7 +284,7 @@ Each line can be checked by someone other than the builder.
 
 | # | Question | Default until decided |
 |---|---|---|
-| Q1 | Which OpenRouter model for version 1? Needs reliable JSON output, good reasoning, low cost. | Decide after a test run with the owner's app key; record in a decision. |
+| Q1 | Which OpenRouter model for version 1? Needs reliable JSON output, good reasoning, low cost. | Answered 24.12: `anthropic/claude-haiku-5.5` (decision 0010). |
 | Q4 | What changed in the course's updated asset pack? | Answered 24.12: only the "Two versions" paragraph was added. The case text is unchanged, so `assets/` stays as it is. |
 | Q2 | Which agent and model build the app? | **Decided 2026-12-21:** Claude Code with `claude-sonnet-5-5` from turn 002 (decision 0007); turn 001 was OpenCode with `z-ai/glm-5.3:free` (decision 0005). |
 | Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
