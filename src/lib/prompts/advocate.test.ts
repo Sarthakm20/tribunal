@@ -38,6 +38,12 @@ describe("buildAdvocateMessages", () => {
     }
   });
 
+  it("asks for a closing of about 90 words and says more than 120 is rejected", () => {
+    const [, user] = buildAdvocateMessages({ profile: advocates[0], chargeSheetText, format });
+    expect(user.content).toContain("About 90 words. More than 120 words is rejected.");
+    expect(user.content).toContain("about 90 words; a closing of more than 120 words is rejected");
+  });
+
   it("contains no other advocate's profile body", () => {
     for (const profile of advocates) {
       const messages = buildAdvocateMessages({ profile, chargeSheetText, format });

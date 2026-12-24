@@ -25,9 +25,9 @@ export const ADVOCATE_JSON_SHAPE = `Return a JSON object with exactly this shape
   ],
   "strongest_point_against": { "statement": "...", "answer": "..." },
   "doubt": "One unclear fact or one 'what if' that could change the outcome.",
-  "closing": "120 words or fewer."
+  "closing": "About 90 words. More than 120 words is rejected."
 }
-Rules: every text is non-empty. "points" has exactly 3 items. "closing" has 120 words or fewer.`;
+Rules: every text is non-empty. "points" has exactly 3 items. "closing" should be about 90 words; a closing of more than 120 words is rejected.`;
 
 export const JUDGE_JSON_SHAPE = `Return a JSON object with exactly this shape:
 {

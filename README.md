@@ -7,7 +7,7 @@ The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Tar
 Built for the Agentic Software Engineering course at Plaksha University by directing a coding agent: OpenCode for the first turn, then Claude Code (see [decision 0007](docs/decisions/0007-builder-claude-code.md)).
 
 - **Deployed app:** _not deployed yet_
-- **Status:** Phase 1, foundation (see `docs/PLAN.md`)
+- **Status:** Version 1 (one LLM plays all 7 participants) works with a real model; deployment is next, then version 2 (see `docs/PLAN.md`)
 
 ## Where to look
 
