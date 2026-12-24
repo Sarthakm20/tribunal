@@ -22,7 +22,7 @@ import {
 } from "../assets/load";
 import { parseChargeSheet } from "../charge-sheet/parse";
 import type { LlmClient } from "../llm/types";
-import { modelFor, type AgentKey } from "../models";
+import { modelFor, type AgentKey, type Version } from "../models";
 import { buildAdvocateMessages } from "../prompts/advocate";
 import { ADVOCATE_LABELS, buildJudgeMessages } from "../prompts/judge";
 import type { ChatMessage } from "../prompts/types";
@@ -162,6 +162,7 @@ function toAgentView(
 export async function createRun(
   deps: RunDeps,
   text: string,
+  version: Version,
 ): Promise<{ ok: true; id: string } | { ok: false; errors: string[] }> {
   const parsed = parseChargeSheet(text);
   if (!parsed.ok) return { ok: false, errors: parsed.errors };
@@ -169,11 +170,11 @@ export async function createRun(
   const id = await insertRun(deps.db, {
     caseId: parsed.sheet.caseId,
     chargeSheet: text, // FR-1.4: exactly as submitted
-    version: "one-model",
+    version,
     agents: AGENT_KEYS.map((key) => ({
       agentKey: key,
       role: isAdvocate(key) ? "advocate" : "judge",
-      modelRequested: modelFor("one-model", key, deps.env),
+      modelRequested: modelFor(version, key, deps.env),
     })),
   });
   return { ok: true, id };

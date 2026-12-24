@@ -26,7 +26,8 @@ beforeEach(async () => {
 });
 
 const deps = () => makeDeps(db, fakeClient(happyResponder()));
-const body = (chargeSheet: string) => JSON.stringify({ chargeSheet });
+const body = (chargeSheet: string, version: unknown = "one-model") =>
+  JSON.stringify({ chargeSheet, version });
 
 async function created(): Promise<string> {
   const res = await handleCreateRun(deps, body(CHARGE_SHEET));
@@ -46,6 +47,32 @@ describe("POST /api/runs", () => {
     const errors = (res.body as { errors: string[] }).errors;
     expect(errors.length).toBeGreaterThan(3);
     expect(errors).toContain("Missing section: Question");
+    expect(await db.select().from(runs)).toHaveLength(0);
+  });
+
+  it("201 for version 2 and stores it (FR-2.9)", async () => {
+    const res = await handleCreateRun(deps, body(CHARGE_SHEET, "seven-models"));
+    expect(res.status).toBe(201);
+    const [run] = await db.select().from(runs);
+    expect(run.version).toBe("seven-models");
+  });
+
+  it("400 and no run for a missing or unknown version (FR-2.9)", async () => {
+    const raws = [
+      JSON.stringify({ chargeSheet: CHARGE_SHEET }),
+      body(CHARGE_SHEET, "three-models"),
+      body(CHARGE_SHEET, ""),
+      body(CHARGE_SHEET, null),
+      body(CHARGE_SHEET, 2),
+      body(CHARGE_SHEET, "toString"),
+    ];
+    for (const raw of raws) {
+      const res = await handleCreateRun(deps, raw);
+      expect(res.status).toBe(400);
+      expect((res.body as { errors: string[] }).errors).toEqual([
+        'The request must name a version: "one-model" or "seven-models"',
+      ]);
+    }
     expect(await db.select().from(runs)).toHaveLength(0);
   });
 

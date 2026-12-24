@@ -11,3 +11,5 @@ export const NO_RUN = "No run with this id";
 export const NO_RUNS_YET = "No runs yet.";
 
 export const VERSION_1_LINE = "Version 1: one LLM plays all 7 participants";
+
+export const VERSION_2_LINE = "Version 2: 7 LLMs, one for each participant";

@@ -1,9 +1,10 @@
 import { PlainState } from "@/components/agent-status";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
-import type { AgentView } from "@/lib/runs/service";
+import type { AgentView, RunView } from "@/lib/runs/service";
 import type { AdvocateOutput } from "@/lib/schemas/advocate";
 import { describeAgent } from "@/lib/view/agent-state";
 import type { Roster } from "@/lib/view/roster";
+import { agentModelLine } from "@/lib/view/run-state";
 
 const SIDES = [
   { side: "defence", heading: "Defence" },
@@ -12,11 +13,13 @@ const SIDES = [
 
 export function Arguments({
   agents,
+  version,
   roster,
   now,
   onShowRaw,
 }: {
   agents: readonly AgentView[];
+  version: RunView["version"];
   roster: Roster;
   now: number | null;
   onShowRaw: (key: string) => void;
@@ -39,6 +42,7 @@ export function Arguments({
                     key={key}
                     advocateKey={key}
                     agent={agent}
+                    version={version}
                     roster={roster}
                     now={now}
                     onShowRaw={onShowRaw}
@@ -56,24 +60,30 @@ export function Arguments({
 function Advocate({
   advocateKey,
   agent,
+  version,
   roster,
   now,
   onShowRaw,
 }: {
   advocateKey: AdvocateKey;
   agent: AgentView;
+  version: RunView["version"];
   roster: Roster;
   now: number | null;
   onShowRaw: (key: string) => void;
 }) {
   const profile = roster.advocates[advocateKey];
   const state = describeAgent(agent, now);
+  const modelLine = agentModelLine(version, agent);
   return (
     <article className="border-border min-w-0 rounded-md border p-4">
       <h4 className="text-lg font-semibold">{profile.name}</h4>
       <p className="text-muted text-sm">
         {profile.title}. Speaks for {profile.speaksFor}.
       </p>
+      {modelLine ? (
+        <p className="text-muted text-sm wrap-anywhere">{modelLine}</p>
+      ) : null}
       <div className="mt-3">
         {state.kind === "advocate_ok" ? (
           <Argument output={state.output} />

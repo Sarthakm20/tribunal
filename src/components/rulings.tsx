@@ -1,5 +1,6 @@
 import { PlainState } from "@/components/agent-status";
-import type { AgentView } from "@/lib/runs/service";
+import type { AgentView, RunView } from "@/lib/runs/service";
+import { agentModelLine } from "@/lib/view/run-state";
 import type { JudgeOutput } from "@/lib/schemas/judge";
 import { describeAgent, judgesInOrder } from "@/lib/view/agent-state";
 import type { Roster } from "@/lib/view/roster";
@@ -9,11 +10,13 @@ import type { JudgeKey } from "@/lib/assets/keys";
 /** FR-5.1 to FR-5.4: three columns, always A, B, C, every verdict styled the same. */
 export function Rulings({
   agents,
+  version,
   roster,
   now,
   onShowRaw,
 }: {
   agents: readonly AgentView[];
+  version: RunView["version"];
   roster: Roster;
   now: number | null;
   onShowRaw: (key: string) => void;
@@ -27,6 +30,7 @@ export function Rulings({
         {judgesInOrder(agents).map((agent) => {
           const profile = roster.judges[agent.key as JudgeKey];
           const state = describeAgent(agent, now);
+          const modelLine = agentModelLine(version, agent);
           return (
             <article
               key={agent.key}
@@ -34,6 +38,9 @@ export function Rulings({
             >
               <h3 className="text-lg font-semibold">{profile.name}</h3>
               <p className="text-muted text-sm">Based on {profile.basedOn}</p>
+              {modelLine ? (
+                <p className="text-muted text-sm wrap-anywhere">{modelLine}</p>
+              ) : null}
               <div className="mt-4">
                 {state.kind === "judge_ok" ? (
                   <Ruling output={state.output} />

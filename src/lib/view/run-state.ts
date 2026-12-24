@@ -2,7 +2,7 @@ import { ADVOCATE_KEYS } from "../assets/keys";
 import { parseChargeSheet } from "../charge-sheet/parse";
 import type { AgentView, RunView } from "../runs/service";
 import { shortName, type Roster } from "./roster";
-import { VERSION_1_LINE } from "./text";
+import { VERSION_1_LINE, VERSION_2_LINE } from "./text";
 
 type Version = RunView["version"];
 
@@ -73,12 +73,17 @@ export function runListStatus(status: RunView["status"]): string {
 }
 
 export function versionLine(version: Version, model: string | null): string {
-  const base =
-    version === "one-model"
-      ? VERSION_1_LINE
-      : "Version 2: each participant is a different LLM";
-  if (version === "seven-models") return base;
-  return `${base}. Model: ${model ?? "not set"}`;
+  if (version === "seven-models") return VERSION_2_LINE;
+  return `${VERSION_1_LINE}. Model: ${model ?? "not set"}`;
+}
+
+/** Version 2 names the requested model with each participant; version 1 does not. */
+export function agentModelLine(
+  version: Version,
+  agent: Pick<AgentView, "modelRequested">,
+): string | null {
+  if (version !== "seven-models") return null;
+  return `Model: ${agent.modelRequested ?? "not set"}`;
 }
 
 /** The model of the run in version 1: the same for all 7 agents. */

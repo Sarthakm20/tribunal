@@ -4,6 +4,7 @@ import type { Db } from "../../db/queries";
 import { agentResults, runs } from "../../db/schema";
 import { loadChargeSheetText } from "../assets/load";
 import { createOpenRouterClient } from "../llm/openrouter";
+import { SEVEN_MODELS, type Version } from "../models";
 import {
   AGENT_KEYS,
   createRun,
@@ -37,8 +38,11 @@ beforeEach(async () => {
   await db.delete(runs); // agent rows go with them (cascade)
 });
 
-async function newRun(deps: RunDeps): Promise<string> {
-  const created = await createRun(deps, CHARGE_SHEET);
+async function newRun(
+  deps: RunDeps,
+  version: Version = "one-model",
+): Promise<string> {
+  const created = await createRun(deps, CHARGE_SHEET, version);
   if (!created.ok) throw new Error("The test charge sheet was rejected");
   return created.id;
 }
@@ -56,7 +60,7 @@ describe("createRun (FR-1.2, FR-1.4, FR-2.1, FR-2.7)", () => {
   it("stores the run and 7 pending agents, the sheet exactly as submitted", async () => {
     const deps = makeDeps(db, fakeClient(happyResponder()));
     const sheet = `${CHARGE_SHEET}\n\n## My extra heading\nKept as written.\n`;
-    const created = await createRun(deps, sheet);
+    const created = await createRun(deps, sheet, "one-model");
     expect(created.ok).toBe(true);
     if (!created.ok) return;
 
@@ -77,10 +81,27 @@ describe("createRun (FR-1.2, FR-1.4, FR-2.1, FR-2.7)", () => {
     expect(new Set(rows.map((r) => r.modelRequested))).toEqual(new Set([MODEL]));
   });
 
+  it("a version 2 run stores its version and 7 different requested models (FR-2.7)", async () => {
+    const deps = makeDeps(db, fakeClient(happyResponder()), { env: {} });
+    const id = await newRun(deps, "seven-models");
+    const [run] = await db.select().from(runs);
+    expect(run.version).toBe("seven-models");
+    const rows = await db
+      .select()
+      .from(agentResults)
+      .where(eq(agentResults.runId, id));
+    expect(new Set(rows.map((r) => r.modelRequested)).size).toBe(7);
+    for (const row of rows) {
+      expect(row.modelRequested).toBe(
+        SEVEN_MODELS[row.agentKey as keyof typeof SEVEN_MODELS],
+      );
+    }
+  });
+
   it("returns every problem at once and creates nothing for an invalid sheet", async () => {
     const deps = makeDeps(db, fakeClient(happyResponder()));
     const bad = "# Charge sheet\n\n## Case ID\nX\n";
-    const created = await createRun(deps, bad);
+    const created = await createRun(deps, bad, "one-model");
     expect(created.ok).toBe(false);
     if (created.ok) return;
     expect(created.errors).toContain("Missing section: Question");
@@ -374,6 +395,33 @@ describe("failures (FR-2.5, FR-4.2 to FR-4.9)", () => {
     expect(
       new Set(client.calls.filter((c) => c.who === "judge-c").map((c) => c.model)),
     ).toEqual(new Set([MODEL]));
+  });
+
+  it("in version 2 every call uses its own participant's model, also on retry and after a busy wait", async () => {
+    let tyrionFirst = true;
+    let judgeBusy = 1;
+    const client = fakeClient((call, i) => {
+      if (call.who === "tyrion-lannister" && tyrionFirst) {
+        tyrionFirst = false;
+        return ok("oops");
+      }
+      if (call.who === "judge-b" && judgeBusy > 0) {
+        judgeBusy -= 1;
+        return { kind: "busy" };
+      }
+      return happyResponder()(call, i);
+    });
+    const deps = makeDeps(db, client, { env: {} });
+    const id = await newRun(deps, "seven-models");
+    await runAll(deps, id);
+    expect(client.calls.length).toBeGreaterThanOrEqual(9);
+    for (const call of client.calls) {
+      expect(call.model).toBe(SEVEN_MODELS[call.who]);
+    }
+    expect(client.calls.filter((c) => c.who === "tyrion-lannister")).toHaveLength(2);
+    expect(client.calls.filter((c) => c.who === "judge-b")).toHaveLength(2);
+    const view = await getRun(deps, id);
+    expect(view?.status).toBe("complete");
   });
 
   it("a provider that stays busy fails the agent with that reason", async () => {

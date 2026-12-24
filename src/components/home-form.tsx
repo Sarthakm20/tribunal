@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { Version } from "@/lib/models";
+import { VERSION_1_LINE, VERSION_2_LINE } from "@/lib/view/text";
 
 const SERVER_UNREACHABLE =
   "The server could not be reached. Check your connection and try again.";
@@ -9,6 +11,7 @@ const SERVER_UNREACHABLE =
 export function HomeForm({ initialText }: { initialText: string }) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
+  const [version, setVersion] = useState<Version>("one-model");
   const [submitting, setSubmitting] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
 
@@ -21,7 +24,7 @@ export function HomeForm({ initialText }: { initialText: string }) {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chargeSheet: text }),
+        body: JSON.stringify({ chargeSheet: text, version }),
       });
       const body = (await res.json().catch(() => null)) as {
         id?: string;
@@ -84,6 +87,27 @@ export function HomeForm({ initialText }: { initialText: string }) {
           </div>
         ) : null}
       </div>
+
+      <fieldset className="mt-4" disabled={submitting}>
+        <legend className="text-lg font-semibold">Version</legend>
+        {(
+          [
+            ["one-model", VERSION_1_LINE],
+            ["seven-models", VERSION_2_LINE],
+          ] as const
+        ).map(([value, label]) => (
+          <label key={value} className="mt-2 flex items-center gap-2">
+            <input
+              type="radio"
+              name="version"
+              value={value}
+              checked={version === value}
+              onChange={() => setVersion(value)}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
 
       <button
         type="submit"

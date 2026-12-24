@@ -91,7 +91,10 @@ export function RunPage({
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chargeSheet: run.chargeSheet }),
+        body: JSON.stringify({
+          chargeSheet: run.chargeSheet,
+          version: run.version,
+        }),
       });
       const body = (await res.json().catch(() => null)) as {
         id?: string;
@@ -174,12 +177,14 @@ export function RunPage({
 
       <Rulings
         agents={run.agents}
+        version={run.version}
         roster={roster}
         now={now}
         onShowRaw={showRaw}
       />
       <Arguments
         agents={run.agents}
+        version={run.version}
         roster={roster}
         now={now}
         onShowRaw={showRaw}

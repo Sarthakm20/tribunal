@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { UserFacingError } from "../errors";
+import { VERSIONS } from "../models";
 import { createRun, getRun, runAgent, type RunDeps } from "./service";
 
 /** What a route sends back. Routes add the no-cache header. */
@@ -8,6 +9,9 @@ export type ApiResponse = { status: number; body: unknown };
 export const MAX_BODY_CHARACTERS = 50_000;
 
 const createBody = z.object({ chargeSheet: z.string() });
+
+const BAD_VERSION =
+  'The request must name a version: "one-model" or "seven-models"';
 
 const GENERIC_ERROR = "Something went wrong on the server. Please try again.";
 
@@ -58,11 +62,16 @@ export function handleCreateRun(
       return {
         status: 400,
         body: {
-          errors: ['The request must be JSON like {"chargeSheet": "..."}'],
+          errors: ['The request must be JSON like {"chargeSheet": "...", "version": "..."}'],
         },
       };
     }
-    const result = await createRun(getDeps(), body.data.chargeSheet);
+    // FR-2.9: the server never picks a version silently.
+    const version = VERSIONS.find(
+      (v) => v === (json as { version?: unknown }).version,
+    );
+    if (!version) return { status: 400, body: { errors: [BAD_VERSION] } };
+    const result = await createRun(getDeps(), body.data.chargeSheet, version);
     if (!result.ok) return { status: 400, body: { errors: result.errors } };
     return { status: 201, body: { id: result.id } };
   });

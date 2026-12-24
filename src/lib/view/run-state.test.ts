@@ -8,6 +8,7 @@ import {
   questionOf,
   runHeading,
   runListStatus,
+  agentModelLine,
   runModel,
   versionLine,
 } from "./run-state";
@@ -166,6 +167,22 @@ describe("versionLine and runModel", () => {
       "Version 1: one LLM plays all 7 participants. Model: vendor/model",
     );
     expect(runModel(agents())).toBe("test/model");
+  });
+
+  it("uses the same words as the home page for version 2, with no run-wide model", () => {
+    expect(versionLine("seven-models", "ignored")).toBe(
+      "Version 2: 7 LLMs, one for each participant",
+    );
+  });
+
+  it("names the requested model with each agent in version 2 only", () => {
+    const a = agents({ "judge-a": { modelRequested: "deepseek/x" } });
+    const judge = a.find((x) => x.key === "judge-a")!;
+    expect(agentModelLine("seven-models", judge)).toBe("Model: deepseek/x");
+    expect(agentModelLine("one-model", judge)).toBeNull();
+    expect(
+      agentModelLine("seven-models", { modelRequested: null }),
+    ).toBe("Model: not set");
   });
 
   it("does not invent a model name", () => {
