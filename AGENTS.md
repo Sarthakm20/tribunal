@@ -4,13 +4,13 @@ You are the coding agent (the **builder**) building **the Tribunal**. Read this 
 
 This file is written for the builder session that receives a turn prompt. The operator, who prepares turns, commits, and verifies, follows `docs/PROCESS.md`.
 
-Last updated: 2026-12-24 (before turn 003: two versions, decision 0008; database driver, decision 0009).
+Last updated: 2026-12-24 (before turn 007: version 2, decision 0011).
 
 ## What the project is, in four lines
 
 A web app. A user submits a charge sheet (a Markdown document in a fixed format). 4 advocate agents argue the case separately, then 3 judge agents each rule **alone** on the charge sheet plus the 4 arguments. The app shows the 3 verdicts **side by side and never combines them**. If any agent fails, the app shows a failure, never a verdict.
 
-There are **two versions** in one app. In version 1 (`one-model`) the same LLM plays all 7 participants. In version 2 (`seven-models`) each participant is a different LLM. Only the mapping from (version, agent) to a model differs. **Version 1 is being built now; do not build version 2 or a version chooser until a turn asks for it.**
+There are **two versions** in one app. In version 1 (`one-model`) the same LLM plays all 7 participants. In version 2 (`seven-models`) each participant is a different LLM. Only the mapping from (version, agent) to a model differs. Version 1 is built. Turn 007 adds version 2 and the choice between them (decision 0011). The two never share a run, and nothing compares their verdicts.
 
 ## Rules you must never break
 
@@ -101,4 +101,5 @@ Do not run `git commit`, `git push`, or change git config — the operator commi
 |---|---|
 | 2026-12-21 | First version: project summary, the 6 rules, stack, layout, commands, conventions, turn protocol. |
 | 2026-12-21 | Builder changed from OpenCode to Claude Code (decision 0007). Wording made tool-neutral; added who this file is for. `CLAUDE.md` imports this file, so it stays the single context file. Rules unchanged. |
+| 2026-12-24 | Version 2 may now be built (0011). Rules unchanged. |
 | 2026-12-24 | Added the two versions (0008) and changed the database driver (0009). Rules unchanged. |

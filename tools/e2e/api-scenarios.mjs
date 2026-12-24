@@ -7,7 +7,7 @@ const get=u=>fetch(u).then(async r=>({s:r.status,b:await r.json()}));
 const sheet=fs.readFileSync("assets/charge-sheets/TRB-JS-001.md","utf8");
 const ADV=["jon-snow","tyrion-lannister","daenerys-targaryen","grey-worm"], J=["judge-a","judge-b","judge-c"];
 async function scenario(name,mode){
-  await post(F+"/mode",mode); const c=await post(B+"/api/runs",{chargeSheet:sheet}); const id=c.b.id;
+  await post(F+"/mode",mode); const c=await post(B+"/api/runs",{chargeSheet:sheet,version:process.argv[2]??"one-model"}); const id=c.b.id;
   const early=await post(`${B}/api/runs/${id}/agents/judge-a`);
   await Promise.all(ADV.flatMap(k=>[post(`${B}/api/runs/${id}/agents/${k}`),post(`${B}/api/runs/${id}/agents/${k}`)]));
   const js=await Promise.all(J.map(k=>post(`${B}/api/runs/${id}/agents/${k}`)));
@@ -25,4 +25,4 @@ await scenario("judge bad format",{"judge-b":"bad"});
 await scenario("judge undecided",{"judge-c":"undecided"});
 await scenario("fixes itself",{"jon-snow":"bad-once","judge-a":"busy-once"});
 await scenario("busy, empty",{"judge-a":"busy","judge-b":"empty","judge-c":"cut"});
-console.log("\nunknown run",(await get(B+"/api/runs/nope")).s, "| bad sheet",JSON.stringify(await post(B+"/api/runs",{chargeSheet:"hi"})).slice(0,300));
+console.log("\nunknown run",(await get(B+"/api/runs/nope")).s, "| bad sheet",JSON.stringify(await post(B+"/api/runs",{chargeSheet:"hi",version:"one-model"})).slice(0,300));

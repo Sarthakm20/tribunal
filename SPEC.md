@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.2 |
-| Status | Building version 1 (one LLM plays all 7 participants) |
+| Version | 0.3 |
+| Status | Version 1 built; building version 2 (7 participants, 7 LLMs) |
 | Owner | Sarthakm20 |
 | Builder | A coding agent run turn by turn: OpenCode for turn 001, Claude Code from turn 002 (decision 0007, `docs/PROCESS.md`) |
 | Context file | `AGENTS.md` |
@@ -26,9 +26,9 @@ So the system succeeds when a reader can see, for each judge, **what that judge 
 **The two versions** (required by the course, decision 0008)
 - **Version 1, `one-model`:** the same LLM plays all 7 participants.
 - **Version 2, `seven-models`:** each participant is played by a different LLM, so 7 LLMs.
-- Everything else is the same, and both live in this repository and in one deployed app. Version 1 is built first; version 2 follows in its own turn.
+- Everything else is the same, and both live in this repository and in one deployed app. Version 1 was built first; version 2 was added in turn 007 (decision 0011).
 
-**In scope (version 1)**
+**In scope (both versions)**
 - One case pack: TRB-JS-001 (charge sheet + 4 advocate profiles + 3 judge profiles), loaded from `assets/`.
 - Submitting a charge sheet in the agreed format (§4), with TRB-JS-001 preloaded.
 - One run = 4 advocate calls, then 3 judge calls, through OpenRouter.
@@ -85,8 +85,9 @@ A charge sheet is a Markdown document. It starts with `# Charge sheet` and has `
 - **FR-2.3** Stage 2 starts only when all 4 advocates have status `ok`. The 3 judges then run, each as its own LLM request with a fresh message list. Each receives: its profile, the charge sheet, the 4 advocate outputs, and the judge output format. **Never another judge's output.**
 - **FR-2.4** Isolation is enforced by the code that builds prompts, not by convention: the judge prompt builder takes no argument through which another judge's output could arrive, and a test proves it (§9).
 - **FR-2.5** If any advocate ends `failed`, no judge runs. The judges are shown as `not run`, with the name of the advocate that failed.
-- **FR-2.7** Each run stores its version. Each agent result stores the model requested and the model the provider reported. In version 1 the requested model is the same for all 7.
+- **FR-2.7** Each run stores its version. Each agent result stores the model requested and the model the provider reported. In version 1 the requested model is the same for all 7; in version 2 the 7 requested models are all different.
 - **FR-2.8** One function maps (version, agent key) to a model. No other code depends on the version, except the label shown to the user. There is no fallback model and no model router.
+- **FR-2.9** The request that creates a run names its version. A missing or unknown version is rejected with a plain message; the server never picks one silently.
 - **FR-2.6** The exact prompt sent to each agent (system + user messages) is stored with that agent's result, so a reviewer can check isolation on any past run.
 
 ### 5.2 What each agent must return
@@ -163,7 +164,7 @@ Git repository: github.com/Sarthakm20/tribunal
 | Front end + back end | Next.js (App Router), TypeScript strict | One repo, one deploy; API routes hold the workflow |
 | Host | Vercel | Deploys from GitHub on push |
 | LLM provider | OpenRouter, Chat Completions API | Required by the course; one key, many models |
-| Model | Version 1: env `TRIBUNAL_MODEL`, the same for all 7 | In version 1, differences between judges come only from their profiles |
+| Model | Version 1: env `TRIBUNAL_MODEL`, the same for all 7. Version 2: 7 ids listed in `src/lib/models.ts` (decision 0011) | In version 1, differences between judges come only from their profiles |
 | Database | Postgres on Neon, via Drizzle ORM | Free tier, works from serverless functions |
 | Validation | Zod | One schema used for parsing, typing, and tests |
 | Tests | Vitest | Fast unit tests for parser, schemas, prompt builders |
@@ -205,14 +206,14 @@ The interface is specified here and judged against this text. It should teach it
 
 ### 7.1 User flow (DS-1)
 
-1. **Home (`/`)** — reads: what the Tribunal is (2 sentences), the charge sheet editor (preloaded), one primary button **Start the tribunal**, and a link to past runs.
+1. **Home (`/`)** — reads: what the Tribunal is (2 sentences), the charge sheet editor (preloaded), a choice between the two versions (version 1 selected), one primary button **Start the tribunal**, and a link to past runs.
 2. **Invalid charge sheet** — the list of problems appears above the button; the editor keeps the user's text; the button stays available to try again.
 3. **Valid** — the user goes straight to the run page `/runs/{id}`, where agents start.
-   The home page and the run page say which version it is: "Version 1: one LLM plays all 7 participants", and the run page names the model.
+   The home page and the run page name the version in the same words: "Version 1: one LLM plays all 7 participants" or "Version 2: 7 LLMs, one for each participant". In version 1 the run page names the one model in its header. In version 2 it names each participant's model next to that participant, also while waiting or failed.
 4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
 5. **Run complete** — the 3 verdicts are on top; reasons and arguments below.
 6. **Run failed** — the run header says **Run failed**, names which agent failed and why; everything that succeeded is still shown.
-7. **Past runs (`/runs`)** — a list, newest first: date, case ID, run status, and — only for complete runs — the three verdicts listed by judge (A, B, C), never counted.
+7. **Past runs (`/runs`)** — a list, newest first: date, case ID, version, run status, and — only for complete runs — the three verdicts listed by judge (A, B, C), never counted.
 8. **Unknown run id** — "No run with this id" and a link home.
 
 ### 7.2 Information hierarchy on the run page (DS-2)
@@ -226,7 +227,7 @@ The interface is specified here and judged against this text. It should teach it
 
 ### 7.3 Interaction model (DS-3)
 
-The user does as little as the task needs: edit the charge sheet (optional), press **Start the tribunal**, read, expand sections. No settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet.
+The user does as little as the task needs: edit the charge sheet (optional), choose the version (optional), press **Start the tribunal**, read, expand sections. No other settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet and the same version.
 
 ### 7.4 Feedback (DS-4)
 
@@ -259,7 +260,8 @@ Each requirement is verified by a test, by a check on the deployed app, or both.
 |---|---|
 | FR-1.1–1.3 | Unit tests on the charge sheet parser: TRB-JS-001 passes; each missing required section, an empty `Agreed facts`, and a wrong `Allowed verdicts` each produce the expected error; several errors are reported together |
 | FR-2.2, 2.3, 2.4 | Unit tests on the prompt builders: advocate prompt contains no other advocate's text; judge prompt contains all 4 arguments and **no text from any other judge output** (sentinel strings injected into fake judge results never appear) |
-| FR-2.7, 2.8 | Unit test: version 1 maps all 7 keys to the same model; check on stored runs that the requested model is the same for all 7 |
+| FR-2.7, 2.8 | Unit tests: version 1 maps all 7 keys to the same model, version 2 maps them to 7 different ones; the same check on stored runs of each version |
+| FR-2.9 | Unit test: missing and unknown versions are rejected and no run is created |
 | FR-4.9 | Fake client: busy, busy, then an answer gives `ok`; busy 3 times gives `failed`; every call uses the same model |
 | FR-2.5 | Unit test: judge endpoint returns 409 while any advocate is not `ok` |
 | FR-3.1, 3.2 | Schema tests: valid examples pass; 2 or 4 points, 1 reason, 121-word closing, `"Justified"`, `"UNDECIDED"`, empty strings each fail |
@@ -293,5 +295,6 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-24 | Version 2: the 7 models (decision 0011), the version choice on the home page, FR-2.9, models named per participant. Q1 and Q4 answered. |
 | 0.2 | 2026-12-24 | Two versions (FR-2.7, FR-2.8, decision 0008); waiting when the provider is busy (FR-4.9) and standard Postgres driver (decision 0009). |
 | 0.1 | 2026-12-21 | First draft: intent, scope, charge sheet format, run rules, output schemas, failure handling, architecture, design spec, verification plan, definition of done. |
