@@ -9,7 +9,9 @@ Phases and turns. Status is updated as each turn lands; the turn records in `doc
 | 2. Skeleton | 001 | Next.js + TypeScript + Tailwind + Vitest + ESLint; scripts from AGENTS.md; a home page that says what the Tribunal is | NFR-2 | 22.12 | **Done**, accepted (`docs/turns/001.md`) |
 | 2b. First deploy | — | Owner imports the repo into Vercel; record the URL in README | — | 22.12 | Not started (owner step) |
 | 3. Case data and output formats | 002 | Load assets; charge sheet parser + validation; Zod schemas for advocate and judge outputs; tests | FR-1.2–1.4, FR-3.x | 22.12 | **Done**, accepted (`docs/turns/002.md`) |
+| Scope change | — | Two versions required; deadline moved to 29.12 23:55 | FR-2.7, FR-2.8 | 24.12 | Recorded (0008) |
 | 4. Prompt builders | 003 | Advocate and judge prompt builders; isolation tests | FR-2.2–2.4, NFR-3 | 23.12 | Not started |
 | 5. Running the case | 004 | OpenRouter client + fake; agent executor with one format retry; Drizzle schema on Neon; run + agent API routes; status derivation; timeout | FR-2.x, FR-4.x | 23.12 | Not started |
 | 6. Interface | 005 | Home with editor, run page (live statuses, 3 rulings side by side, arguments, reviewer section), past runs, all feedback states | FR-1.1, FR-5.x, DS-1–4 | 23.12 | Not started |
-| 7. Verify and ship | 006+ | Fixes from end-to-end runs; check every definition-of-done line on the deployed app; README for reviewers; submit the URL | All | **24.12 23:59** | Not started |
+| 7. Verify and ship | 006+ | Fixes from end-to-end runs; check every definition-of-done line on the deployed app; README for reviewers; submit the URL | All | **29.12 23:55** | Not started |
+| 8. Version 2 | later | 7 participants, 7 LLMs, in the same app | FR-2.7, FR-2.8 | **29.12 23:55** | Not started |

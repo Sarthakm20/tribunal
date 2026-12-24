@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.1 (draft for checkpoint 22.12) |
-| Status | Phase 1: foundation. No application code yet. |
+| Version | 0.2 |
+| Status | Building version 1 (one LLM plays all 7 participants) |
 | Owner | Sarthakm20 |
 | Builder | A coding agent run turn by turn: OpenCode for turn 001, Claude Code from turn 002 (decision 0007, `docs/PROCESS.md`) |
 | Context file | `AGENTS.md` |
@@ -23,7 +23,12 @@ So the system succeeds when a reader can see, for each judge, **what that judge 
 
 ## 2. Scope
 
-**In scope (v1)**
+**The two versions** (required by the course, decision 0008)
+- **Version 1, `one-model`:** the same LLM plays all 7 participants.
+- **Version 2, `seven-models`:** each participant is played by a different LLM, so 7 LLMs.
+- Everything else is the same, and both live in this repository and in one deployed app. Version 1 is built first; version 2 follows in its own turn.
+
+**In scope (version 1)**
 - One case pack: TRB-JS-001 (charge sheet + 4 advocate profiles + 3 judge profiles), loaded from `assets/`.
 - Submitting a charge sheet in the agreed format (§4), with TRB-JS-001 preloaded.
 - One run = 4 advocate calls, then 3 judge calls, through OpenRouter.
@@ -31,7 +36,7 @@ So the system succeeds when a reader can see, for each judge, **what that judge 
 - A list of past runs.
 - Deployment as a public web app.
 
-**Out of scope (v1)** — the agent must not build these
+**Out of scope (both versions)** — the agent must not build these
 - Any combined, majority, average or "overall" verdict, score, tally or summary across judges.
 - User accounts, login, or access control.
 - Editing advocate or judge profiles in the UI; uploading new case packs.
@@ -80,6 +85,8 @@ A charge sheet is a Markdown document. It starts with `# Charge sheet` and has `
 - **FR-2.3** Stage 2 starts only when all 4 advocates have status `ok`. The 3 judges then run, each as its own LLM request with a fresh message list. Each receives: its profile, the charge sheet, the 4 advocate outputs, and the judge output format. **Never another judge's output.**
 - **FR-2.4** Isolation is enforced by the code that builds prompts, not by convention: the judge prompt builder takes no argument through which another judge's output could arrive, and a test proves it (§9).
 - **FR-2.5** If any advocate ends `failed`, no judge runs. The judges are shown as `not run`, with the name of the advocate that failed.
+- **FR-2.7** Each run stores its version. Each agent result stores the model requested and the model the provider reported. In version 1 the requested model is the same for all 7.
+- **FR-2.8** One function maps (version, agent key) to a model. No other code depends on the version, except the label shown to the user. There is no fallback model and no model router.
 - **FR-2.6** The exact prompt sent to each agent (system + user messages) is stored with that agent's result, so a reviewer can check isolation on any past run.
 
 ### 5.2 What each agent must return
@@ -126,7 +133,8 @@ This section matters most. **A failed agent must never appear as a verdict or an
 
 - **FR-4.1** Each agent has a status: `pending` → `running` → `ok` | `failed`.
 - **FR-4.2** If the model's output is not valid JSON or breaks the schema, the server retries **once**, telling the model exactly what was wrong. If the second attempt also fails, the agent is `failed`.
-- **FR-4.3** Network errors, provider errors, timeouts, an empty response, or a missing API key make the agent `failed` at once. These are not retried; only format errors get the one retry of FR-4.2.
+- **FR-4.3** Network errors, provider errors, timeouts, an empty response, a cut-off response, or a missing API key or model make the agent `failed` at once. The only exception is FR-4.9.
+- **FR-4.9** If the provider refuses a request because it is busy (HTTP 429 or 503), the same request is sent again to the same model after a wait, at most 2 times per agent and within the agent's 4-minute limit. The number of waits is stored. If it is still busy, the agent is `failed` with that reason (decision 0009).
 - **FR-4.4** A `failed` agent stores: the error in plain words (e.g. "Output broke the format: `reasons` has 1 item, needs at least 2"), the raw model output if any, and the attempt count.
 - **FR-4.5** There is **no default verdict** anywhere in the code: no fallback value, no "UNDECIDED" shown as a ruling, no copying a verdict from another judge, no inferring one from free text.
 - **FR-4.6** An agent stuck in `running` for more than 5 minutes is shown as `failed` with the reason "Timed out: no result after 5 minutes".
@@ -155,7 +163,7 @@ Git repository: github.com/Sarthakm20/tribunal
 | Front end + back end | Next.js (App Router), TypeScript strict | One repo, one deploy; API routes hold the workflow |
 | Host | Vercel | Deploys from GitHub on push |
 | LLM provider | OpenRouter, Chat Completions API | Required by the course; one key, many models |
-| Model | Set by env `TRIBUNAL_MODEL`; one model for all 7 agents in v1 | Differences between judges must come from their profiles, not from different models |
+| Model | Version 1: env `TRIBUNAL_MODEL`, the same for all 7 | In version 1, differences between judges come only from their profiles |
 | Database | Postgres on Neon, via Drizzle ORM | Free tier, works from serverless functions |
 | Validation | Zod | One schema used for parsing, typing, and tests |
 | Tests | Vitest | Fast unit tests for parser, schemas, prompt builders |
@@ -176,16 +184,17 @@ If the user closes the tab mid-run, the run stays as it was; reopening the run p
 
 ### 6.2 Data
 
-`runs`: `id` (uuid), `created_at`, `case_id`, `charge_sheet` (text, exactly as submitted), `model`.
+`runs`: `id` (uuid), `created_at`, `case_id`, `charge_sheet` (text, exactly as submitted), `version` (`one-model` | `seven-models`).
 
-`agent_results`: `id`, `run_id`, `agent_key`, `role` (`advocate` | `judge`), `status`, `attempts`, `prompt` (JSON: the messages sent), `raw_output` (text, last attempt), `output` (JSON, only when `ok`), `error` (text, only when `failed`), `started_at`, `finished_at`. Unique on (`run_id`, `agent_key`).
+`agent_results`: `id`, `run_id`, `agent_key`, `role` (`advocate` | `judge`), `status`, `model_requested`, `model_used` (as the provider reported it), `attempts` (1 or 2, FR-4.2), `busy_waits` (0 to 2, FR-4.9), `prompt` (JSON: the messages sent), `raw_output` (text, last attempt), `output` (JSON, only when `ok`), `error` (text, only when `failed`), `started_at`, `finished_at`. Unique on (`run_id`, `agent_key`).
 
 ### 6.3 Configuration
 
 | Env var | Purpose |
 |---|---|
 | `OPENROUTER_API_KEY` | Server-only. Never sent to the browser, never logged, never committed. |
-| `TRIBUNAL_MODEL` | OpenRouter model id used for all agents |
+| `TRIBUNAL_MODEL` | Version 1: the OpenRouter model id used for all 7 agents |
+| `OPENROUTER_BASE_URL` | Testing only; unset in production (decision 0009) |
 | `DATABASE_URL` | Neon Postgres connection string |
 
 A missing variable produces a clear failure on the affected request (FR-4.3), not a crash of the whole app.
@@ -199,6 +208,7 @@ The interface is specified here and judged against this text. It should teach it
 1. **Home (`/`)** — reads: what the Tribunal is (2 sentences), the charge sheet editor (preloaded), one primary button **Start the tribunal**, and a link to past runs.
 2. **Invalid charge sheet** — the list of problems appears above the button; the editor keeps the user's text; the button stays available to try again.
 3. **Valid** — the user goes straight to the run page `/runs/{id}`, where agents start.
+   The home page and the run page say which version it is: "Version 1: one LLM plays all 7 participants", and the run page names the model.
 4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
 5. **Run complete** — the 3 verdicts are on top; reasons and arguments below.
 6. **Run failed** — the run header says **Run failed**, names which agent failed and why; everything that succeeded is still shown.
@@ -228,6 +238,7 @@ The user does as little as the task needs: edit the charge sheet (optional), pre
 | Agent failed | A red-bordered box: "Failed", the error in plain words, a link to the raw output. Never a verdict-shaped value. |
 | Judge not run | "Not run: advocate {name} failed" |
 | Retry happening | "Retrying: the first answer broke the format" |
+| Provider busy | "The model is busy. Waiting to ask again." |
 | Run complete | "Complete — 3 separate rulings" |
 | Past runs empty | "No runs yet." and a link to start one |
 | Server/API key problem | The agent fails with the plain reason ("The server has no OpenRouter API key"). |
@@ -248,6 +259,8 @@ Each requirement is verified by a test, by a check on the deployed app, or both.
 |---|---|
 | FR-1.1–1.3 | Unit tests on the charge sheet parser: TRB-JS-001 passes; each missing required section, an empty `Agreed facts`, and a wrong `Allowed verdicts` each produce the expected error; several errors are reported together |
 | FR-2.2, 2.3, 2.4 | Unit tests on the prompt builders: advocate prompt contains no other advocate's text; judge prompt contains all 4 arguments and **no text from any other judge output** (sentinel strings injected into fake judge results never appear) |
+| FR-2.7, 2.8 | Unit test: version 1 maps all 7 keys to the same model; check on stored runs that the requested model is the same for all 7 |
+| FR-4.9 | Fake client: busy, busy, then an answer gives `ok`; busy 3 times gives `failed`; every call uses the same model |
 | FR-2.5 | Unit test: judge endpoint returns 409 while any advocate is not `ok` |
 | FR-3.1, 3.2 | Schema tests: valid examples pass; 2 or 4 points, 1 reason, 121-word closing, `"Justified"`, `"UNDECIDED"`, empty strings each fail |
 | FR-4.2–4.5 | Tests with a fake LLM client: bad JSON then good JSON → `ok` with 2 attempts; bad twice → `failed` with error; provider error → `failed`; grep for any default verdict value in `src/` returns nothing |
@@ -271,7 +284,8 @@ Each line can be checked by someone other than the builder.
 
 | # | Question | Default until decided |
 |---|---|---|
-| Q1 | Which OpenRouter model for the 7 agents? Needs reliable JSON output, good reasoning, low cost. | Decide in Phase 5 after a test call; record in a decision. |
+| Q1 | Which OpenRouter model for version 1? Needs reliable JSON output, good reasoning, low cost. | Decide after a test run with the owner's app key; record in a decision. |
+| Q4 | What changed in the course's updated asset pack? | `assets/` holds version 1.0. Compare before submission. |
 | Q2 | Which agent and model build the app? | **Decided 2026-12-21:** Claude Code with `claude-sonnet-5-5` from turn 002 (decision 0007); turn 001 was OpenCode with `z-ai/glm-5.3:free` (decision 0005). |
 | Q3 | Should the protocol show the advocates' arguments before or after the verdicts? | After (§7.2): the user came for the rulings. |
 
@@ -279,4 +293,5 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-24 | Two versions (FR-2.7, FR-2.8, decision 0008); waiting when the provider is busy (FR-4.9) and standard Postgres driver (decision 0009). |
 | 0.1 | 2026-12-21 | First draft: intent, scope, charge sheet format, run rules, output schemas, failure handling, architecture, design spec, verification plan, definition of done. |
