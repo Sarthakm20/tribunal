@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // The case text in assets/ is read from disk at run time, so it must ship
+  // with every server route on Vercel.
+  outputFileTracingIncludes: {
+    "/**/*": ["./assets/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

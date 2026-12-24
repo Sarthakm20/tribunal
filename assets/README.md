@@ -4,6 +4,7 @@ These files are the course's asset pack (*The Tribunal: the Jon Snow case asset 
 They are the **only** source of the text the agents receive. The code loads them; it never retypes or paraphrases them.
 
 **Do not edit these files to change agent behaviour.** If a prompt needs extra instructions, add them in code (in the prompt builder) where they are visible and tested.
+The updated pack (24.12) was compared with these files: it adds only the "Two versions" instruction, so nothing here changed.
 The only additions are structural: a YAML header on each profile so the code can load it, and Markdown headings so the charge sheet follows the agreed format (see `SPEC.md` §4).
 
 | File | What it is |
