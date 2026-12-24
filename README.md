@@ -9,6 +9,15 @@ Built for the Agentic Software Engineering course at Plaksha University by direc
 - **Deployed app:** https://tribunals-chi.vercel.app
 - **Status:** Both versions are built: one LLM for all 7 participants, or 7 LLMs, one for each. Checks on the deployed app are in progress (see `docs/PLAN.md`)
 
+## The two versions
+
+The home page offers both. Each run uses one of them, and nothing compares or combines their verdicts.
+
+- **Version 1:** one LLM plays all 7 participants.
+- **Version 2:** 7 LLMs, one for each participant ([decision 0011](docs/decisions/0011-seven-models.md)).
+
+To check a run, open it and expand **For reviewers**: it shows the exact messages each agent received, its raw answer, and the model requested and reported.
+
 ## Where to look
 
 | If you want to know… | Read |
