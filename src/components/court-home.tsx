@@ -183,7 +183,7 @@ function TitleScene({
             The Tribunal of Case TRB-JS-001
           </p>
         </div>
-        <p className="max-w-xl text-base sm:text-xl">
+        <p className="max-w-xl text-base text-balance sm:text-xl">
           Four advocates argue. Three judges rule alone. The final judgment is
           yours.
         </p>
@@ -198,20 +198,6 @@ function TitleScene({
           </button>
           <Link href="/runs">Past runs</Link>
         </p>
-        <div
-          className="flex w-full max-w-md items-end justify-center gap-1"
-          aria-hidden="true"
-        >
-          {speakersInOrder().map((who) => (
-            <Figure
-              key={who}
-              who={who}
-              state="dim"
-              detail={false}
-              className="h-auto max-w-[2.6rem] min-w-0 flex-1"
-            />
-          ))}
-        </div>
       </div>
     </div>
   );

@@ -76,12 +76,13 @@ function Banner({ cx, p }: { cx: number; p: string }) {
 }
 
 /** Walls, columns, windows, banners and the floor. No throne. */
-export function RoomBackdrop({ p }: { p: string }) {
+export function RoomBackdrop({ p, defs = true }: { p: string; defs?: boolean }) {
   const cols = COLUMN_DEPTHS.map(column);
   const floorLines: number[] = [];
   for (let x = -600; x <= 1400; x += 100) floorLines.push(x);
   return (
     <>
+      {defs ? (
       <defs>
         <linearGradient id={`${p}-wall`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1d1510" />
@@ -115,6 +116,7 @@ export function RoomBackdrop({ p }: { p: string }) {
           <stop offset="1" stopColor="#f6b94a" stopOpacity="0" />
         </radialGradient>
       </defs>
+      ) : null}
 
       <rect width="800" height="450" fill={`url(#${p}-wall)`} />
       <rect width="800" height="450" fill={`url(#${p}-backglow)`} />
