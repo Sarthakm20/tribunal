@@ -1,5 +1,6 @@
 import { PlainState } from "@/components/agent-status";
-import { Figure, figureStateFor } from "@/components/figure";
+import { figureStateFor } from "@/components/figure";
+import { Seat } from "@/components/seat";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { AgentView, RunView } from "@/lib/runs/service";
 import type { AdvocateOutput } from "@/lib/schemas/advocate";
@@ -80,13 +81,14 @@ function Advocate({
   const modelLine = agentModelLine(version, agent);
   return (
     <article className="record-card min-w-0 p-4">
-      <div className="flex items-end gap-3">
-        <Figure
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-end">
+        <Seat
           who={advocateKey}
+          name={profile.name}
+          side={profile.side}
           state={figureStateFor(state.kind)}
-          className="h-20 w-auto shrink-0"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 self-stretch sm:self-end">
           <h4 className="reading-caps text-2xl">{profile.name}</h4>
           <p className="text-muted">
             {profile.title}. Speaks for {profile.speaksFor}.

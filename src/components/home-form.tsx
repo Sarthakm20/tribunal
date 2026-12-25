@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type Ref } from "react";
+import { ChargeSheetDocument } from "@/components/charge-sheet-document";
 import { PARTICIPANT_COLOURS, Seal, WAX_RED } from "@/components/figure";
 import type { Version } from "@/lib/models";
 import { VERSION_1_LINE, VERSION_2_LINE } from "@/lib/view/text";
@@ -28,17 +29,15 @@ const CHOICES: ReadonlyArray<{
   },
 ];
 
-/** The choice step: pick a version, optionally edit the charge sheet, start. */
+/** The choice step: pick a version, optionally read the charge sheet, start. */
 export function HomeForm({
   text,
-  onTextChange,
   version,
   onVersionChange,
   onHearAgain,
   headingRef,
 }: {
   text: string;
-  onTextChange: (text: string) => void;
   version: Version;
   onVersionChange: (version: Version) => void;
   onHearAgain: () => void;
@@ -51,7 +50,7 @@ export function HomeForm({
 
   function reject(list: string[]) {
     setProblems(list);
-    setSheetOpen(true); // show the user's text next to the problems
+    setSheetOpen(true); // show the sheet next to the problems
   }
 
   async function submit(event: React.FormEvent) {
@@ -131,27 +130,10 @@ export function HomeForm({
         onToggle={(e) => setSheetOpen(e.currentTarget.open)}
       >
         <summary className="cursor-pointer p-4 text-lg font-semibold">
-          Read or edit the charge sheet
+          Read the charge sheet
         </summary>
         <div className="px-4 pb-4">
-          <label htmlFor="charge-sheet" className="text-lg font-semibold">
-            Charge sheet
-          </label>
-          <p id="charge-sheet-help" className="text-muted mt-1">
-            Case TRB-JS-001 is loaded. Edit it if you like, then start.
-          </p>
-          <textarea
-            id="charge-sheet"
-            name="chargeSheet"
-            value={text}
-            onChange={(e) => onTextChange(e.target.value)}
-            rows={22}
-            spellCheck={false}
-            disabled={submitting}
-            aria-describedby="charge-sheet-help"
-            aria-invalid={hasProblems}
-            className="border-border mt-2 block w-full rounded-md border p-3 font-mono text-[0.95rem] leading-6"
-          />
+          <ChargeSheetDocument text={text} />
         </div>
       </details>
 

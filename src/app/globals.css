@@ -160,14 +160,47 @@ summary {
   list-style-position: inside; /* the arrow stays inside the box */
 }
 
-pre,
-textarea {
+pre {
   max-width: 100%;
 }
 
-textarea {
-  background: #0f0b08;
-  color: var(--foreground);
+/* The charge sheet as a read-only document (decision 0013). */
+.sheet-doc {
+  max-height: 30rem;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  background: #130e0a;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  line-height: 1.55;
+}
+
+.sheet-doc > * + * {
+  margin-top: 0.6rem;
+}
+
+.sheet-title {
+  color: var(--accent);
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.sheet-heading {
+  margin-top: 1.1rem;
+  padding-bottom: 0.1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.sheet-doc ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+
+.sheet-doc li + li {
+  margin-top: 0.4rem;
 }
 
 /* ---------- Court record (run page, past runs) ---------- */
@@ -282,126 +315,39 @@ textarea {
   pointer-events: none;
 }
 
-.hall-wall {
+/* The room fills the hall; the throne is a second drawing laid over it, so
+   the title can sit above it and the buttons below it. */
+.hall-room {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 38%, rgba(240, 190, 110, 0.14), transparent 70%),
-    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.7), transparent 60%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.28) 0,
-      rgba(0, 0, 0, 0.28) 2px,
-      transparent 2px,
-      transparent 56px
-    ),
-    linear-gradient(#17110c, #0d0907 70%, #080605);
+  width: 100%;
+  height: 100%;
 }
 
-.hall-window {
+.throne-art {
   position: absolute;
   left: 50%;
-  top: 4%;
-  height: 62%;
-  transform: translateX(-50%);
-  max-width: 70vw;
-  opacity: 0.95;
-}
-
-.hall-column {
-  position: absolute;
-  top: 0;
-  bottom: 18%;
-  width: clamp(40px, 9vw, 96px);
-  background: linear-gradient(
-    90deg,
-    #4a3b2a 0%,
-    #2e2418 22%,
-    #1a130d 60%,
-    #0e0a07 100%
-  );
-  box-shadow: inset -6px 0 12px rgba(0, 0, 0, 0.5);
-}
-
-.hall-column-left {
-  left: 3%;
-}
-
-.hall-column-right {
-  right: 3%;
-  transform: scaleX(-1);
-}
-
-.hall-capital,
-.hall-base {
-  position: absolute;
-  left: -12%;
-  right: -12%;
-  height: 22px;
-  background: linear-gradient(90deg, #5a4936, #2a2016 60%, #130e09);
-  border-radius: 2px;
-}
-
-.hall-capital {
-  top: 0;
-}
-
-.hall-base {
-  bottom: 0;
-}
-
-.hall-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22%;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.35) 0,
-      rgba(0, 0, 0, 0.35) 2px,
-      transparent 2px,
-      transparent 96px
-    ),
-    radial-gradient(ellipse 60% 100% at 50% 0%, rgba(240, 190, 110, 0.16), transparent 70%),
-    linear-gradient(#1c150e, #0a0705);
-  border-top: 1px solid rgba(232, 199, 122, 0.12);
-}
-
-.hall-glow {
-  position: absolute;
-  left: 50%;
-  bottom: 10%;
-  width: min(90vw, 760px);
-  height: 55%;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse at 50% 80%,
-    rgba(246, 185, 74, 0.2),
-    transparent 70%
-  );
-  animation: glow 4.2s ease-in-out infinite;
-}
-
-.hall-candle {
-  position: absolute;
-  bottom: 16%;
-  width: clamp(26px, 5vw, 44px);
+  bottom: 17%;
+  width: clamp(26rem, 74dvh, 100%);
   height: auto;
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
   overflow: visible;
 }
 
-.hall-candle-left {
-  left: calc(3% + clamp(40px, 9vw, 96px) + 1.5%);
+/* A dark wash behind the title text, so it reads over the art (4.5:1 or more). */
+.hall-scrim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 50%;
+  background: linear-gradient(
+    rgba(8, 5, 3, 0.9),
+    rgba(8, 5, 3, 0.72) 55%,
+    rgba(8, 5, 3, 0)
+  );
 }
 
-.hall-candle-right {
-  right: calc(3% + clamp(40px, 9vw, 96px) + 1.5%);
-}
-
-.candle-flame,
-.candle-halo {
+.flame {
   transform-box: fill-box;
   transform-origin: 50% 90%;
 }
@@ -462,11 +408,175 @@ textarea {
   height: 100%;
 }
 
+.stage-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .figure-stage {
-  height: 100%;
+  flex: 1 1 0;
+  min-height: 0;
   width: auto;
   max-height: 26rem;
   aspect-ratio: 240 / 280;
+}
+
+/* Room for a sign above every speaker, so the figure keeps one size. */
+.sign-slot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  height: 3.4rem;
+  margin-bottom: 0.3rem;
+}
+
+/* The opening scene: the whole court, in place of one figure. */
+.opening-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.opening {
+  position: relative;
+  width: 100%;
+  max-width: 60rem;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 0.375rem;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+
+.opening-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.opening-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem 1.6rem;
+  text-align: center;
+  color: var(--accent);
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  background: linear-gradient(rgba(8, 5, 3, 0.85), rgba(8, 5, 3, 0));
+}
+
+/* ---------- Signs and seats (run page, introduction) ---------- */
+
+.sign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 11rem;
+}
+
+.sign-chain {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 0.8rem;
+  background: var(--border);
+}
+
+.sign-chain:nth-child(1) {
+  left: 22%;
+}
+
+.sign-chain:nth-child(2) {
+  right: 22%;
+}
+
+.sign-board {
+  margin: 0.75rem 0 0;
+  width: 100%;
+  padding: 0.2rem 0.6rem;
+  text-align: center;
+  font-family: var(--font-grenze), Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--accent-foreground);
+  background: linear-gradient(#f2d98f, #c99b46);
+  border: 1px solid #3a2a10;
+  border-radius: 0.2rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  overflow-wrap: anywhere;
+}
+
+.seat {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 11rem;
+}
+
+/* A carved arch of stone; the figure stands in it. The two sides use the
+   same stone and the same size, with the light coming from opposite sides. */
+.alcove {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 10.2rem;
+  overflow: hidden;
+  border: 3px solid #5a4936;
+  border-bottom: 0;
+  border-radius: 5.5rem 5.5rem 0.2rem 0.2rem;
+  background:
+    radial-gradient(ellipse 70% 60% at var(--light, 30%) 30%, rgba(240, 190, 110, 0.22), transparent 70%),
+    linear-gradient(#2a2016, #130e09);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+}
+
+.seat-defence .alcove {
+  --light: 28%;
+}
+
+.seat-prosecution .alcove {
+  --light: 72%;
+}
+
+.seat-figure {
+  position: relative;
+  height: 9rem;
+  width: auto;
+  aspect-ratio: 240 / 280;
+  margin-bottom: 0.45rem;
+}
+
+.alcove-ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.55rem;
+  background: linear-gradient(#6a5844, #2c2218);
+  border-top: 1px solid rgba(232, 199, 122, 0.3);
+}
+
+@media (max-width: 639px) {
+  .seat-figure {
+    height: 7.5rem;
+  }
+
+  .alcove {
+    height: 8.7rem;
+  }
 }
 
 .dialogue {
@@ -682,16 +792,6 @@ textarea {
   }
 }
 
-@keyframes glow {
-  0%,
-  100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
@@ -704,6 +804,8 @@ textarea {
 }
 
 .flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
   animation: flicker 2.6s ease-in-out infinite;
 }
 
@@ -713,8 +815,7 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .flicker,
-  .rise-in,
-  .hall-glow {
+  .rise-in {
     animation: none;
   }
   .figure,

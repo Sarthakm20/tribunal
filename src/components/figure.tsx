@@ -1,12 +1,15 @@
 import { useId } from "react";
 import type { AgentState } from "@/lib/view/agent-state";
 import type { Speaker } from "@/lib/view/intro";
+import { darken, lighten } from "./colour";
+import { POSES, Hand, Prop, Sleeve, type Emblem } from "./figure-parts";
 
 /**
- * The court's officers, drawn in code (decision 0012). One component draws a
- * robed, hooded, faceless figure from the waist up. Each officer changes the
- * robe colour, the silhouette (hood, shoulders, collar) and the chest emblem.
- * Original art: abstract heraldry only, nothing from the TV series.
+ * The court's officers, drawn in code (decisions 0012 and 0013). One component
+ * draws a robed, hooded, faceless figure from the waist up, with sleeves and
+ * simple hands. Each officer changes the robe colour, the silhouette (hood,
+ * shoulders, collar) and the held object. Original art: abstract heraldry
+ * only, nothing from the TV series.
  */
 
 export type FigureKey = Speaker;
@@ -15,15 +18,6 @@ export type FigureState = "normal" | "lit" | "dim";
 type Shoulders = "broad" | "round" | "narrow" | "sloped" | "formal";
 type Hood = "pointed" | "round" | "deep" | "slim" | "cap";
 type Collar = "none" | "stand" | "cowl" | "shawl" | "high";
-type Emblem =
-  | "horn"
-  | "shield"
-  | "book"
-  | "sun"
-  | "spear"
-  | "plumb"
-  | "balance"
-  | "ring";
 
 type Look = {
   robe: string;
@@ -77,7 +71,7 @@ export const LOOKS: Record<FigureKey, Look> = {
     collar: "none",
     emblem: "spear",
   },
-  // The three judges share one formal cut: same shoulders, hood and collar.
+  // The three judges share one formal cut: same shoulders, hood, collar and pose.
   "judge-a": {
     robe: "#4b5f82",
     trim: "#e8c77a",
@@ -179,125 +173,24 @@ const COLLARS: Record<Collar, string[]> = {
   ],
 };
 
-function Emblem({ kind, stroke }: { kind: Emblem; stroke: string }) {
-  const common = {
-    fill: "none",
-    stroke,
-    strokeWidth: 3,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  switch (kind) {
-    case "horn":
-      return (
-        // A curved horn, mouthpiece at lower left, flared bell at upper right,
-        // centred on the emblem point (120, 214).
-        <g {...common}>
-          <path
-            d="M97 230 C99 210 116 199 140 196 L146 208 C128 211 114 219 108 233 Z"
-            fill={stroke}
-            fillOpacity={0.3}
-          />
-          <ellipse cx="143" cy="202" rx="3.5" ry="8" transform="rotate(-20 143 202)" fill="#000" fillOpacity={0.5} />
-          <path d="M113 207 L119 216 M123 203 L127 213" strokeWidth={2} />
-        </g>
-      );
-    case "shield":
-      return (
-        <g {...common}>
-          <circle cx="120" cy="214" r="18" />
-          <circle cx="120" cy="214" r="10" />
-          <circle cx="120" cy="214" r="2.5" fill={stroke} />
-        </g>
-      );
-    case "book":
-      return (
-        <g {...common}>
-          <path d="M120 202 Q108 196 96 200 L96 228 Q108 224 120 230 Z" />
-          <path d="M120 202 Q132 196 144 200 L144 228 Q132 224 120 230 Z" />
-          <path d="M103 210 H114 M103 217 H114 M126 210 H137 M126 217 H137" strokeWidth={2} />
-        </g>
-      );
-    case "sun":
-      return (
-        <g {...common}>
-          <circle cx="120" cy="214" r="9" fill={stroke} />
-          <path d="M120 195 V200 M120 228 V233 M101 214 H106 M134 214 H139 M107 201 L111 205 M129 223 L133 227 M133 201 L129 205 M111 223 L107 227" />
-        </g>
-      );
-    case "spear":
-      return (
-        <g {...common}>
-          <path d="M120 200 V250" />
-          <path d="M120 186 L127 203 L113 203 Z" fill={stroke} />
-        </g>
-      );
-    case "plumb":
-      return (
-        <g {...common}>
-          <path d="M106 196 H134" />
-          <path d="M120 196 V222" />
-          <path d="M120 236 L112 222 H128 Z" fill={stroke} />
-        </g>
-      );
-    case "balance":
-      return (
-        <g {...common}>
-          <path d="M120 196 V230 M108 230 H132 M98 205 H142" />
-          <path d="M98 205 L90 221 H106 Z M142 205 L134 221 H150 Z" strokeWidth={2} />
-        </g>
-      );
-    case "ring":
-      return (
-        <g fill={stroke}>
-          {Array.from({ length: 7 }, (_, i) => {
-            const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
-            return (
-              <circle
-                key={i}
-                cx={120 + Math.cos(a) * 17}
-                cy={215 + Math.sin(a) * 17}
-                r="3.6"
-              />
-            );
-          })}
-        </g>
-      );
-  }
-}
-
-// ---- small colour helpers ----
-
-function parse(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-/** Mix `hex` toward `target` by t (0 to 1). */
-function mix(hex: string, target: string, t: number): string {
-  const a = parse(hex);
-  const b = parse(target);
-  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-}
-
-const lighten = (hex: string, t: number) => mix(hex, "#ffffff", t);
-const darken = (hex: string, t: number) => mix(hex, "#000000", t);
-
 export function Figure({
   who,
   state = "normal",
   label,
   className,
+  detail = true,
 }: {
   who: FigureKey;
   state?: FigureState;
   /** Names the figure for screen readers. Without it the drawing is hidden from them. */
   label?: string;
   className?: string;
+  /** Leave false for very small drawings: it drops folds, belt and fingers. */
+  detail?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const look = LOOKS[who];
+  const pose = POSES[look.emblem];
   const id = (name: string) => `${name}-${uid}`;
   const ref = (name: string) => `url(#${id(name)})`;
 
@@ -335,12 +228,18 @@ export function Figure({
           <stop offset="1" stopColor={trimDark} />
         </linearGradient>
         <linearGradient id={id("fade")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.72" stopColor="#fff" />
+          <stop offset="0.9" stopColor="#fff" />
           <stop offset="1" stopColor="#000" />
         </linearGradient>
         <mask id={id("mask")}>
           <rect width="240" height="280" fill={ref("fade")} />
         </mask>
+        <clipPath id={id("body")}>
+          <path d={SHOULDERS[look.shoulders]} />
+        </clipPath>
+        <filter id={id("soft")} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.4" />
+        </filter>
       </defs>
 
       <g mask={ref("mask")}>
@@ -354,6 +253,39 @@ export function Figure({
           <path d="M60 206 Q54 244 46 280" stroke={robeLight} strokeWidth="3" opacity="0.4" />
           <path d="M104 176 Q98 220 92 262" stroke={robeLight} strokeWidth="2.5" opacity="0.28" />
         </g>
+        {detail ? (
+          <g clipPath={ref("body")}>
+            {/* an overlapping panel of cloth across the chest, with a soft edge */}
+            <path
+              d="M70 176 Q112 232 182 284 L240 284 L240 150 Z"
+              fill={robeDark}
+              opacity="0.16"
+            />
+            <path
+              d="M70 176 Q112 232 182 284"
+              fill="none"
+              stroke={robeDark}
+              strokeWidth="5"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+            <path
+              d="M75 174 Q117 228 186 280"
+              fill="none"
+              stroke={robeLight}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              opacity="0.4"
+            />
+            {/* heavy hem folds */}
+            <path d="M40 262 Q72 252 104 266 M136 268 Q170 254 204 264" fill="none" stroke={robeDark} strokeWidth="4" strokeLinecap="round" opacity="0.4" />
+            {/* belt with a clasp */}
+            <path d="M0 250 Q120 262 240 250 V264 Q120 276 0 264 Z" fill={darken(look.robe, 0.62)} />
+            <path d="M0 252 Q120 264 240 252" fill="none" stroke={look.trim} strokeWidth="1.5" opacity="0.65" />
+            <path d="M0 262 Q120 274 240 262" fill="none" stroke={look.trim} strokeWidth="1" opacity="0.4" />
+            <path d="M120 250 L129 258 L120 267 L111 258 Z" fill={ref("trim")} stroke={darken(look.trim, 0.55)} strokeWidth="1.5" />
+          </g>
+        ) : null}
         {/* shadow under the hood */}
         <ellipse cx="120" cy="170" rx="58" ry="16" fill="#000" opacity="0.38" />
 
@@ -371,6 +303,18 @@ export function Figure({
 
         {/* hood, with the face left in shadow */}
         <path d={HOODS[look.hood]} fill={ref("hood")} />
+        {/* the soft edge of the hood */}
+        <ellipse
+          cx="120"
+          cy="110"
+          rx="37"
+          ry="48"
+          fill="none"
+          stroke={lighten(look.robe, 0.1)}
+          strokeWidth="7"
+          opacity="0.5"
+          filter={detail ? `url(#${id("soft")})` : undefined}
+        />
         <ellipse cx="120" cy="110" rx="33" ry="44" fill={ref("face")} />
         <path
           d="M90 112 Q92 70 120 66 Q148 70 150 112"
@@ -386,9 +330,13 @@ export function Figure({
           <path d={HOOD_RIM[look.hood]} stroke={GOLD} strokeWidth="2.5" opacity="0.7" />
         </g>
 
-        {/* chest emblem */}
-        <circle cx="120" cy="214" r="26" fill="#000" opacity="0.28" />
-        <Emblem kind={look.emblem} stroke={look.trim} />
+        {/* sleeves, the held object, then the hands on top */}
+        <Sleeve d={pose.left} robe={look.robe} />
+        <Sleeve d={pose.right} robe={look.robe} />
+        <Prop kind={look.emblem} robe={look.robe} trim={look.trim} />
+        {pose.hands.map(([x, y], i) => (
+          <Hand key={i} x={x} y={y} trim={look.trim} detail={detail} />
+        ))}
       </g>
     </svg>
   );

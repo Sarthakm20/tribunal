@@ -11,8 +11,12 @@ import {
 import { Figure } from "@/components/figure";
 import { Hall } from "@/components/hall";
 import { HomeForm } from "@/components/home-form";
+import { OpeningScene } from "@/components/opening-scene";
+import { Sign } from "@/components/seat";
+import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { Version } from "@/lib/models";
 import { INTRO } from "@/lib/view/intro";
+import type { Roster } from "@/lib/view/roster";
 import {
   INITIAL_FLOW,
   boxClickContinues,
@@ -43,9 +47,14 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /** The home page: title, introduction, choice (decision 0012). */
-export function CourtHome({ initialText }: { initialText: string }) {
+export function CourtHome({
+  initialText,
+  roster,
+}: {
+  initialText: string;
+  roster: Roster;
+}) {
   const [flow, dispatch] = useReducer(flowReducer, INITIAL_FLOW);
-  const [text, setText] = useState(initialText);
   const [version, setVersion] = useState<Version>("one-model");
   const reduced = usePrefersReducedMotion();
 
@@ -95,6 +104,7 @@ export function CourtHome({ initialText }: { initialText: string }) {
             index={flow.index}
             revealed={flow.revealed}
             reduced={reduced}
+            roster={roster}
             continueRef={continueRef}
             onContinue={() => dispatch({ type: "continue", instant: reduced })}
             onBack={() => dispatch({ type: "back" })}
@@ -102,8 +112,7 @@ export function CourtHome({ initialText }: { initialText: string }) {
           />
         ) : (
           <HomeForm
-            text={text}
-            onTextChange={setText}
+            text={initialText}
             version={version}
             onVersionChange={setVersion}
             onHearAgain={() => dispatch({ type: "again", instant: reduced })}
@@ -120,7 +129,7 @@ function Crest() {
   return (
     <svg
       viewBox="0 0 80 80"
-      className="h-[clamp(3.5rem,10dvh,5rem)] w-[clamp(3.5rem,10dvh,5rem)]"
+      className="h-[clamp(2.6rem,7dvh,4.5rem)] w-[clamp(2.6rem,7dvh,4.5rem)]"
       aria-hidden="true"
       focusable="false"
     >
@@ -153,49 +162,56 @@ function TitleScene({
   onSkip: () => void;
 }) {
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 text-center">
-      <Crest />
-      <div>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-accent font-bold"
-          style={{
-            fontSize: "clamp(2.6rem, min(11vw, 8dvh), 4.5rem)",
-            textShadow: "0 0 28px rgba(246, 185, 74, 0.35)",
-          }}
-        >
-          The Final Judgment
-        </h1>
-        <p className="font-display mt-2 text-2xl sm:text-3xl">
-          The Tribunal of Case TRB-JS-001
+    // Text at the top, the choices at the bottom: the empty throne stays
+    // visible in the space between them.
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-between text-center">
+      <div className="flex flex-col items-center gap-2 sm:gap-3">
+        <Crest />
+        <div>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-accent font-bold"
+            style={{
+              fontSize: "clamp(2.4rem, min(11vw, 7.5dvh), 4.25rem)",
+              textShadow: "0 2px 12px rgba(0, 0, 0, 0.9)",
+            }}
+          >
+            The Final Judgment
+          </h1>
+          <p className="font-display mt-1 text-xl sm:text-3xl">
+            The Tribunal of Case TRB-JS-001
+          </p>
+        </div>
+        <p className="max-w-xl text-base sm:text-xl">
+          Four advocates argue. Three judges rule alone. The final judgment is
+          yours.
         </p>
       </div>
-      <p className="max-w-xl text-xl">
-        Four advocates argue. Three judges rule alone. The final judgment is
-        yours.
-      </p>
-      <button type="button" className="primary-button mt-2" onClick={onEnter}>
-        Enter the court
-      </button>
-      <p className="flex flex-wrap justify-center gap-x-8 gap-y-2">
-        <button type="button" className="link-button" onClick={onSkip}>
-          Skip to the case
+      <div className="flex flex-col items-center gap-2 sm:gap-3">
+        <button type="button" className="primary-button" onClick={onEnter}>
+          Enter the court
         </button>
-        <Link href="/runs">Past runs</Link>
-      </p>
-      <div
-        className="mt-2 flex w-full max-w-3xl items-end justify-center gap-1 sm:gap-3"
-        aria-hidden="true"
-      >
-        {speakersInOrder().map((who) => (
-          <Figure
-            key={who}
-            who={who}
-            state="dim"
-            className="h-auto max-w-[5.2rem] min-w-0 flex-1"
-          />
-        ))}
+        <p className="flex flex-wrap justify-center gap-x-8 gap-y-1">
+          <button type="button" className="link-button" onClick={onSkip}>
+            Skip to the case
+          </button>
+          <Link href="/runs">Past runs</Link>
+        </p>
+        <div
+          className="flex w-full max-w-md items-end justify-center gap-1"
+          aria-hidden="true"
+        >
+          {speakersInOrder().map((who) => (
+            <Figure
+              key={who}
+              who={who}
+              state="dim"
+              detail={false}
+              className="h-auto max-w-[2.6rem] min-w-0 flex-1"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -205,6 +221,7 @@ function IntroScene({
   index,
   revealed,
   reduced,
+  roster,
   continueRef,
   onContinue,
   onBack,
@@ -213,6 +230,7 @@ function IntroScene({
   index: number;
   revealed: number;
   reduced: boolean;
+  roster: Roster;
   continueRef: React.Ref<HTMLButtonElement>;
   onContinue: () => void;
   onBack: () => void;
@@ -220,7 +238,11 @@ function IntroScene({
 }) {
   const entry = INTRO[index];
   const full = entryText(index);
-  const shown = reduced ? full : visibleText(full, revealed);  const spoken = `${entry.name}. ${entry.role}. ${entry.lines.join(" ")}`;
+  const shown = reduced ? full : visibleText(full, revealed);
+  const spoken = `${entry.name}. ${entry.role}. ${entry.lines.join(" ")}`;
+  const advocate = (ADVOCATE_KEYS as readonly string[]).includes(entry.speaker)
+    ? roster.advocates[entry.speaker as AdvocateKey]
+    : null;
 
   return (
     <div className="intro">
@@ -232,9 +254,21 @@ function IntroScene({
 
       <div className="intro-stage">
         <div className="intro-stage-inner">
-          <div key={index} className="rise-in">
-            <Figure who={entry.speaker} state="lit" className="figure-stage" />
-          </div>
+          {index === 0 ? (
+            // The Herald's first speech: the whole court, not one figure.
+            <div key={index} className="rise-in opening-wrap">
+              <OpeningScene />
+            </div>
+          ) : (
+            <div key={index} className="rise-in stage-figure">
+              {/* The same space is kept for every speaker, so the figure
+                  does not change size when a sign appears. */}
+              <div className="sign-slot">
+                {advocate ? <Sign name={advocate.name} /> : null}
+              </div>
+              <Figure who={entry.speaker} state="lit" className="figure-stage" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -294,7 +328,7 @@ function IntroScene({
               key={who}
               className={`speaker-chip ${current ? "speaker-chip-on" : "speaker-chip-off"}`}
             >
-              <Figure who={who} state={current ? "lit" : "normal"} />
+              <Figure who={who} state={current ? "lit" : "normal"} detail={false} />
             </li>
           );
         })}
