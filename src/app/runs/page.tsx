@@ -14,10 +14,10 @@ export const metadata = { title: "Past runs — The Tribunal" };
 export default async function PastRuns() {
   const data = await loadRunList();
   return (
-    <>
-      <h1 className="text-3xl font-semibold tracking-tight">Past runs</h1>
+    <div className="court-page">
+      <h1 className="text-accent text-4xl font-bold sm:text-5xl">Past runs</h1>
       {data.kind === "error" ? (
-        <p role="alert" className="border-danger mt-6 rounded-md border-2 p-4">
+        <p role="alert" className="failed-box mt-6 p-4">
           {data.message}
         </p>
       ) : data.runs.length === 0 ? (
@@ -27,8 +27,8 @@ export default async function PastRuns() {
       ) : (
         <ul className="mt-6 space-y-4">
           {data.runs.map((run) => (
-            <li key={run.id} className="border-border rounded-md border p-4">
-              <p className="text-lg font-semibold">
+            <li key={run.id} className="record-card p-4">
+              <p className="font-display text-2xl font-bold">
                 <Link href={`/runs/${run.id}`}>
                   Case {run.caseId}
                   <span className="sr-only">
@@ -36,7 +36,7 @@ export default async function PastRuns() {
                   </span>
                 </Link>
               </p>
-              <p className="text-muted mt-1 text-sm">
+              <p className="text-muted mt-1">
                 <time dateTime={run.createdAt}>{formatUtc(run.createdAt)}</time>
                 {" · "}
                 {versionName(run.version)}
@@ -59,6 +59,6 @@ export default async function PastRuns() {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

@@ -17,27 +17,27 @@ export default async function RunRoute({
 
   if (data.kind === "missing") {
     return (
-      <>
-        <h1 className="text-3xl font-semibold tracking-tight">{NO_RUN}</h1>
+      <div className="court-page">
+        <h1 className="text-accent text-4xl font-bold sm:text-5xl">{NO_RUN}</h1>
         <p className="mt-6">
           <Link href="/">Go to the home page</Link>
         </p>
-      </>
+      </div>
     );
   }
   if (data.kind === "error") {
     return (
-      <>
-        <h1 className="text-3xl font-semibold tracking-tight">
+      <div className="court-page">
+        <h1 className="text-accent text-4xl font-bold sm:text-5xl">
           This run could not be loaded
         </h1>
-        <p role="alert" className="border-danger mt-6 rounded-md border-2 p-4">
+        <p role="alert" className="failed-box mt-6 p-4">
           {data.message}
         </p>
         <p className="mt-6">
           <Link href="/">Go to the home page</Link>
         </p>
-      </>
+      </div>
     );
   }
   return <RunPage initialRun={data.run} roster={loadRoster()} />;

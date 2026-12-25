@@ -1,4 +1,5 @@
 import { PlainState } from "@/components/agent-status";
+import { Figure, figureStateFor } from "@/components/figure";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { AgentView, RunView } from "@/lib/runs/service";
 import type { AdvocateOutput } from "@/lib/schemas/advocate";
@@ -26,12 +27,14 @@ export function Arguments({
 }) {
   return (
     <section aria-labelledby="arguments-heading" className="mt-12">
-      <h2 id="arguments-heading" className="text-2xl font-semibold">
+      <h2 id="arguments-heading" className="text-accent text-4xl font-bold">
         The four arguments
       </h2>
       {SIDES.map(({ side, heading }) => (
         <div key={side} className="mt-6">
-          <h3 className="text-xl font-semibold">{heading}</h3>
+          <h3 className="border-border border-b pb-1 text-3xl font-bold">
+            {heading}
+          </h3>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {ADVOCATE_KEYS.filter((k) => roster.advocates[k].side === side).map(
               (key) => {
@@ -76,13 +79,22 @@ function Advocate({
   const state = describeAgent(agent, now);
   const modelLine = agentModelLine(version, agent);
   return (
-    <article className="border-border min-w-0 rounded-md border p-4">
-      <h4 className="text-lg font-semibold">{profile.name}</h4>
-      <p className="text-muted text-sm">
-        {profile.title}. Speaks for {profile.speaksFor}.
-      </p>
+    <article className="record-card min-w-0 p-4">
+      <div className="flex items-end gap-3">
+        <Figure
+          who={advocateKey}
+          state={figureStateFor(state.kind)}
+          className="h-20 w-auto shrink-0"
+        />
+        <div className="min-w-0">
+          <h4 className="text-2xl font-bold">{profile.name}</h4>
+          <p className="text-muted">
+            {profile.title}. Speaks for {profile.speaksFor}.
+          </p>
+        </div>
+      </div>
       {modelLine ? (
-        <p className="text-muted text-sm wrap-anywhere">{modelLine}</p>
+        <p className="text-muted mt-2 wrap-anywhere">{modelLine}</p>
       ) : null}
       <div className="mt-3">
         {state.kind === "advocate_ok" ? (
@@ -116,7 +128,7 @@ function Argument({ output }: { output: AdvocateOutput }) {
             {output.points.map((p, i) => (
               <li key={i} className="wrap-anywhere">
                 <span className="whitespace-pre-wrap">{p.point}</span>
-                <span className="text-muted mt-1 block text-sm whitespace-pre-wrap">
+                <span className="text-muted mt-1 block whitespace-pre-wrap">
                   Facts: {p.facts}
                 </span>
               </li>
@@ -127,7 +139,7 @@ function Argument({ output }: { output: AdvocateOutput }) {
           <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
             {output.strongest_point_against.statement}
           </p>
-          <p className="text-muted mt-2 text-sm whitespace-pre-wrap wrap-anywhere">
+          <p className="text-muted mt-2 whitespace-pre-wrap wrap-anywhere">
             Answer: {output.strongest_point_against.answer}
           </p>
 

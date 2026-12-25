@@ -34,7 +34,7 @@ export function Reviewers({
   return (
     <details
       id="reviewers"
-      className="border-border mt-6 rounded-md border"
+      className="record-card mt-6"
       open={open}
       onToggle={(e) => onToggle(e.currentTarget.open)}
     >
@@ -77,11 +77,11 @@ function ReviewerAgent({
 }) {
   const duration = durationSeconds(agent.startedAt, agent.finishedAt);
   return (
-    <article className="border-border min-w-0 rounded-md border p-3">
+    <article className="border-border min-w-0 rounded-md border bg-black/20 p-3">
       <h3 className="font-semibold">
         {name} <span className="text-muted font-normal">({agent.key})</span>
       </h3>
-      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
         <Row term="Status" value={STATUS_WORDS[agent.status]} />
         <Row term="Model requested" value={agent.modelRequested ?? "none"} />
         <Row term="Model reported" value={agent.modelUsed ?? "none"} />
@@ -102,22 +102,18 @@ function ReviewerAgent({
       </dl>
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-medium">
-          Messages sent
-        </summary>
+        <summary className="cursor-pointer font-medium">Messages sent</summary>
         {full?.prompt ? (
           full.prompt.map((m, i) => (
             <div key={i} className="mt-2">
-              <p className="text-muted text-xs tracking-wide uppercase">
-                {m.role}
-              </p>
-              <pre className="bg-surface border-border mt-1 max-h-96 overflow-auto rounded border p-2 text-xs whitespace-pre-wrap wrap-anywhere">
+              <p className="text-muted tracking-wide uppercase">{m.role}</p>
+              <pre className="border-border mt-1 max-h-96 overflow-auto rounded border bg-black/40 p-2 text-[0.9rem] whitespace-pre-wrap wrap-anywhere">
                 {m.content}
               </pre>
             </div>
           ))
         ) : (
-          <p className="text-muted mt-2 text-sm">
+          <p className="text-muted mt-2">
             {full ? "No messages were sent." : "Loading…"}
           </p>
         )}
@@ -129,19 +125,17 @@ function ReviewerAgent({
         open={rawOpen}
         onToggle={(e) => onRawToggle(e.currentTarget.open)}
       >
-        <summary className="cursor-pointer text-sm font-medium">
-          Raw output
-        </summary>
+        <summary className="cursor-pointer font-medium">Raw output</summary>
         {full ? (
           full.rawOutput ? (
-            <pre className="bg-surface border-border mt-2 max-h-96 overflow-auto rounded border p-2 text-xs whitespace-pre-wrap wrap-anywhere">
+            <pre className="border-border mt-2 max-h-96 overflow-auto rounded border bg-black/40 p-2 text-[0.9rem] whitespace-pre-wrap wrap-anywhere">
               {full.rawOutput}
             </pre>
           ) : (
-            <p className="text-muted mt-2 text-sm">No output was received.</p>
+            <p className="text-muted mt-2">No output was received.</p>
           )
         ) : (
-          <p className="text-muted mt-2 text-sm">Loading…</p>
+          <p className="text-muted mt-2">Loading…</p>
         )}
       </details>
     </article>

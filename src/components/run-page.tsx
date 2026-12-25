@@ -117,14 +117,14 @@ export function RunPage({
   }
 
   return (
-    <div>
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">
+    <div className="court-page">
+      <header className="record-card p-5 sm:p-6">
+        <h1 className="text-accent text-4xl font-bold sm:text-5xl">
           Case {run.caseId}
         </h1>
         {question ? (
           <>
-            <h2 className="mt-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-muted mt-4 text-base font-semibold tracking-widest uppercase">
               Question
             </h2>
             <p className="mt-1 text-lg whitespace-pre-wrap wrap-anywhere">
@@ -132,15 +132,15 @@ export function RunPage({
             </p>
           </>
         ) : null}
-        <p className="text-muted mt-4 text-sm">
+        <p className="text-muted mt-4">
           {versionLine(run.version, runModel(run.agents))}
         </p>
-        <p className="text-muted text-sm">
+        <p className="text-muted">
           Started <time dateTime={run.createdAt}>{formatUtc(run.createdAt)}</time>
         </p>
 
         <div role="status" aria-live="polite" className="mt-4">
-          <p className="text-xl font-semibold">{heading.label}</p>
+          <p className="font-display text-2xl font-bold">{heading.label}</p>
           {heading.failures.length > 0 ? (
             <ul className="mt-1 list-disc pl-5">
               {heading.failures.map((f) => (
@@ -190,11 +190,11 @@ export function RunPage({
         onShowRaw={showRaw}
       />
 
-      <details className="border-border mt-12 rounded-md border">
+      <details className="record-card mt-12">
         <summary className="cursor-pointer p-4 text-lg font-semibold">
           The charge sheet as submitted
         </summary>
-        <pre className="bg-surface border-border mx-4 mb-4 overflow-auto rounded border p-3 text-sm whitespace-pre-wrap wrap-anywhere">
+        <pre className="border-border mx-4 mb-4 overflow-auto rounded border bg-black/40 p-3 text-[0.95rem] whitespace-pre-wrap wrap-anywhere">
           {run.chargeSheet}
         </pre>
       </details>

@@ -1,4 +1,5 @@
 import { PlainState } from "@/components/agent-status";
+import { Figure, figureStateFor } from "@/components/figure";
 import type { AgentView, RunView } from "@/lib/runs/service";
 import { agentModelLine } from "@/lib/view/run-state";
 import type { JudgeOutput } from "@/lib/schemas/judge";
@@ -23,7 +24,7 @@ export function Rulings({
 }) {
   return (
     <section aria-labelledby="rulings-heading" className="mt-10">
-      <h2 id="rulings-heading" className="text-2xl font-semibold">
+      <h2 id="rulings-heading" className="text-accent text-4xl font-bold">
         The three rulings
       </h2>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -32,14 +33,20 @@ export function Rulings({
           const state = describeAgent(agent, now);
           const modelLine = agentModelLine(version, agent);
           return (
-            <article
-              key={agent.key}
-              className="border-border bg-surface min-w-0 rounded-md border p-4"
-            >
-              <h3 className="text-lg font-semibold">{profile.name}</h3>
-              <p className="text-muted text-sm">Based on {profile.basedOn}</p>
+            <article key={agent.key} className="record-card min-w-0 p-4">
+              <div className="flex items-end gap-3">
+                <Figure
+                  who={agent.key as JudgeKey}
+                  state={figureStateFor(state.kind)}
+                  className="h-24 w-auto shrink-0"
+                />
+                <div className="min-w-0">
+                  <h3 className="text-2xl font-bold">{profile.name}</h3>
+                  <p className="text-muted">Based on {profile.basedOn}</p>
+                </div>
+              </div>
               {modelLine ? (
-                <p className="text-muted text-sm wrap-anywhere">{modelLine}</p>
+                <p className="text-muted mt-2 wrap-anywhere">{modelLine}</p>
               ) : null}
               <div className="mt-4">
                 {state.kind === "judge_ok" ? (
@@ -55,7 +62,7 @@ export function Rulings({
           );
         })}
       </div>
-      <p className="mt-4 font-medium">{RULINGS_NOTE}</p>
+      <p className="font-display mt-4 text-xl font-semibold">{RULINGS_NOTE}</p>
     </section>
   );
 }
@@ -63,11 +70,11 @@ export function Rulings({
 function Ruling({ output }: { output: JudgeOutput }) {
   return (
     <div>
-      <p className="text-muted text-xs tracking-wide uppercase">Verdict</p>
       {/* The same classes for both verdict values (FR-5.4). */}
-      <p className="text-3xl leading-tight font-bold wrap-anywhere">
-        {output.verdict}
-      </p>
+      <div className="stamp">
+        <p className="stamp-label">Verdict</p>
+        <p className="stamp-text">{output.verdict}</p>
+      </div>
 
       <h4 className="mt-5 font-semibold">Main principle</h4>
       <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
@@ -79,7 +86,7 @@ function Ruling({ output }: { output: JudgeOutput }) {
         {output.reasons.map((r, i) => (
           <li key={i} className="wrap-anywhere">
             <span className="whitespace-pre-wrap">{r.reason}</span>
-            <span className="text-muted mt-1 block text-sm whitespace-pre-wrap">
+            <span className="text-muted mt-1 block whitespace-pre-wrap">
               Facts: {r.facts}
             </span>
           </li>
@@ -90,7 +97,7 @@ function Ruling({ output }: { output: JudgeOutput }) {
       <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
         {output.strongest_objection.statement}
       </p>
-      <p className="text-muted mt-2 text-sm whitespace-pre-wrap wrap-anywhere">
+      <p className="text-muted mt-2 whitespace-pre-wrap wrap-anywhere">
         Answer: {output.strongest_objection.answer}
       </p>
 

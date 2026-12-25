@@ -1,6 +1,6 @@
 import type { AgentState } from "@/lib/view/agent-state";
 
-/** A failed agent: a bordered box headed "Failed". Never shaped like a ruling. */
+/** A failed agent: a red-bordered box headed "Failed". Never shaped like a ruling. */
 export function FailedBox({
   reason,
   onShowRaw,
@@ -12,8 +12,10 @@ export function FailedBox({
 }) {
   const Heading = level;
   return (
-    <div className="border-danger rounded-md border-2 p-4">
-      <Heading className="text-danger text-lg font-bold">Failed</Heading>
+    <div className="failed-box p-4">
+      <Heading className="text-danger font-display text-2xl font-bold">
+        Failed
+      </Heading>
       <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{reason}</p>
       {onShowRaw ? (
         <p className="mt-3">
@@ -53,13 +55,13 @@ export function PlainState({
   }
   if (state.kind === "running") {
     return (
-      <div className="border-border rounded-md border p-4">
+      <div className="border-accent rounded-md border bg-black/30 p-4">
         <p className="font-medium">
           {state.text}
           {state.elapsedSeconds !== null ? ` ${state.elapsedSeconds} s` : ""}
         </p>
         {state.notes.map((note) => (
-          <p key={note} className="text-muted mt-1 text-sm">
+          <p key={note} className="text-muted mt-1">
             {note}
           </p>
         ))}
