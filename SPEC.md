@@ -71,8 +71,8 @@ A charge sheet is a Markdown document. It starts with `# Charge sheet` and has `
 
 `assets/charge-sheets/TRB-JS-001.md` is the reference example and must always pass validation.
 
-- **FR-1.1** The charge sheet editor opens preloaded with TRB-JS-001, word for word from the asset file.
-- **FR-1.2** On submit, the server validates the charge sheet against this format. If it fails, the user sees **every** problem at once (e.g. "Missing section: Question", "Agreed facts has no bullet items", "Allowed verdicts must be exactly: JUSTIFIED or NOT JUSTIFIED"), next to the editor. No run is created.
+- **FR-1.1** The home page shows TRB-JS-001, word for word from the asset file, as read-only text. Starting a run submits that text unchanged (decision 0013).
+- **FR-1.2** On submit, the server validates the charge sheet against this format. If it fails, the user sees **every** problem at once (e.g. "Missing section: Question", "Agreed facts has no bullet items", "Allowed verdicts must be exactly: JUSTIFIED or NOT JUSTIFIED"), on the page. No run is created.
 - **FR-1.3** Headings outside the table are allowed and kept in the text, but do not count toward validation.
 - **FR-1.4** The exact charge sheet text that was submitted is stored with the run, and is the text every agent receives.
 
@@ -209,8 +209,8 @@ The interface is specified here and judged against this text. It looks like a me
 1. **Home (`/`)** has 3 steps (decision 0012):
    - **Title screen:** the name, one sentence on what this is, a primary button **Enter the court**, and the links **Skip to the case** and **Past runs**.
    - **Introduction:** the herald, the 4 advocates and the 3 judges each speak in a dialogue box, one at a time. The figures are the court's own officers; each advocate says whose part it argues. The user moves forward and back, and can skip at any moment. It explains the case and the roles, takes no side, and its text never reaches an agent.
-   - **The choice:** the introduction ends here and waits. The user picks one of the two versions (version 1 selected), can open the charge sheet to read or edit it (preloaded), and presses **Start the tribunal**.
-2. **Invalid charge sheet** — the list of problems appears above the button; the editor keeps the user's text; the button stays available to try again.
+   - **The choice:** the introduction ends here and waits. The user picks one of the two versions (version 1 selected), can open the charge sheet to read it (not edit it), and presses **Start the tribunal**.
+2. **Invalid charge sheet** — the list of problems appears above the button; the button stays available to try again. The page itself always sends a valid sheet, so this covers server errors and direct API use.
 3. **Valid** — the user goes straight to the run page `/runs/{id}`, where agents start.
    The home page and the run page name the version in the same words: "Version 1: one LLM plays all 7 participants" or "Version 2: 7 LLMs, one for each participant". In version 1 the run page names the one model in its header. In version 2 it names each participant's model next to that participant, also while waiting or failed.
 4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
@@ -230,7 +230,7 @@ The interface is specified here and judged against this text. It looks like a me
 
 ### 7.3 Interaction model (DS-3)
 
-The user does as little as the task needs: hear the introduction (optional), edit the charge sheet (optional), choose the version (optional), press **Start the tribunal**, read, expand sections. No other settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet and the same version.
+The user does as little as the task needs: hear the introduction (optional), read the charge sheet (optional), choose the version (optional), press **Start the tribunal**, read, expand sections. No other settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet and the same version.
 
 ### 7.4 Feedback (DS-4)
 
@@ -298,6 +298,7 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-26 | The charge sheet is read-only on the page; seats with signs, a throne room and an opening scene (decision 0013). |
 | 0.4 | 2026-12-26 | New front end: title screen, spoken introduction and choice of version (§7.1, §7.3, decision 0012). No change to runs, prompts or API. |
 | 0.3 | 2026-12-24 | Version 2: the 7 models (decision 0011), the version choice on the home page, FR-2.9, models named per participant. Q1 and Q4 answered. |
 | 0.2 | 2026-12-24 | Two versions (FR-2.7, FR-2.8, decision 0008); waiting when the provider is busy (FR-4.9) and standard Postgres driver (decision 0009). |

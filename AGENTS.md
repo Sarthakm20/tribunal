@@ -4,7 +4,7 @@ You are the coding agent (the **builder**) building **the Tribunal**. Read this 
 
 This file is written for the builder session that receives a turn prompt. The operator, who prepares turns, commits, and verifies, follows `docs/PROCESS.md`.
 
-Last updated: 2026-12-26 (before turn 008: court front end, decision 0012).
+Last updated: 2026-12-26 (before turn 010: read-only charge sheet and throne room, decision 0013).
 
 ## What the project is, in four lines
 
@@ -102,6 +102,7 @@ Do not run `git commit`, `git push`, or change git config — the operator commi
 |---|---|
 | 2026-12-21 | First version: project summary, the 6 rules, stack, layout, commands, conventions, turn protocol. |
 | 2026-12-21 | Builder changed from OpenCode to Claude Code (decision 0007). Wording made tool-neutral; added who this file is for. `CLAUDE.md` imports this file, so it stays the single context file. Rules unchanged. |
+| 2026-12-26 | The charge sheet is read-only on the page (0013). The 6 rules are unchanged. |
 | 2026-12-26 | Court front end (0012): original art only, TypeScript only. The 6 rules are unchanged. |
 | 2026-12-24 | Version 2 may now be built (0011). Rules unchanged. |
 | 2026-12-24 | Added the two versions (0008) and changed the database driver (0009). Rules unchanged. |
