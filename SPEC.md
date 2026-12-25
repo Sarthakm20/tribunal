@@ -202,11 +202,14 @@ A missing variable produces a clear failure on the affected request (FR-4.3), no
 
 ## 7. Design specification
 
-The interface is specified here and judged against this text. It should teach its own use: a stranger should know what to do next without instructions.
+The interface is specified here and judged against this text. It looks like a medieval court, with original art: no actor's likeness, footage, logo, house emblem or prop from the TV series (decision 0012). It should teach its own use: a stranger should know what to do next without instructions.
 
 ### 7.1 User flow (DS-1)
 
-1. **Home (`/`)** — reads: what the Tribunal is (2 sentences), the charge sheet editor (preloaded), a choice between the two versions (version 1 selected), one primary button **Start the tribunal**, and a link to past runs.
+1. **Home (`/`)** has 3 steps (decision 0012):
+   - **Title screen:** the name, one sentence on what this is, a primary button **Enter the court**, and the links **Skip to the case** and **Past runs**.
+   - **Introduction:** the herald, the 4 advocates and the 3 judges each speak in a dialogue box, one at a time. The figures are the court's own officers; each advocate says whose part it argues. The user moves forward and back, and can skip at any moment. It explains the case and the roles, takes no side, and its text never reaches an agent.
+   - **The choice:** the introduction ends here and waits. The user picks one of the two versions (version 1 selected), can open the charge sheet to read or edit it (preloaded), and presses **Start the tribunal**.
 2. **Invalid charge sheet** — the list of problems appears above the button; the editor keeps the user's text; the button stays available to try again.
 3. **Valid** — the user goes straight to the run page `/runs/{id}`, where agents start.
    The home page and the run page name the version in the same words: "Version 1: one LLM plays all 7 participants" or "Version 2: 7 LLMs, one for each participant". In version 1 the run page names the one model in its header. In version 2 it names each participant's model next to that participant, also while waiting or failed.
@@ -227,7 +230,7 @@ The interface is specified here and judged against this text. It should teach it
 
 ### 7.3 Interaction model (DS-3)
 
-The user does as little as the task needs: edit the charge sheet (optional), choose the version (optional), press **Start the tribunal**, read, expand sections. No other settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet and the same version.
+The user does as little as the task needs: hear the introduction (optional), edit the charge sheet (optional), choose the version (optional), press **Start the tribunal**, read, expand sections. No other settings, no model picker, no re-run of single agents, no delete. "Run again" on a finished run starts a **new** run with the same charge sheet and the same version.
 
 ### 7.4 Feedback (DS-4)
 
@@ -295,6 +298,7 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-26 | New front end: title screen, spoken introduction and choice of version (§7.1, §7.3, decision 0012). No change to runs, prompts or API. |
 | 0.3 | 2026-12-24 | Version 2: the 7 models (decision 0011), the version choice on the home page, FR-2.9, models named per participant. Q1 and Q4 answered. |
 | 0.2 | 2026-12-24 | Two versions (FR-2.7, FR-2.8, decision 0008); waiting when the provider is busy (FR-4.9) and standard Postgres driver (decision 0009). |
 | 0.1 | 2026-12-21 | First draft: intent, scope, charge sheet format, run rules, output schemas, failure handling, architecture, design spec, verification plan, definition of done. |
