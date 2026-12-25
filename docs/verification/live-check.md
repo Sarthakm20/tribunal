@@ -1,5 +1,7 @@
 # Check of the deployed app
 
+> The screenshots and page checks below show the first design. The court design of turns 008 and 009 replaced it later the same day; its checks are in `docs/turns/008.md` and `009.md`. The back end is the same.
+
 - Date: 2026-12-26 (run times below are UTC, so 2026-12-25)
 - Address: https://tribunal-five-tau.vercel.app
 - Commit: `dd2cdd9`, the latest on `main` when checked (the version choice shows turn 007 is included; Vercel's own build page was not opened)

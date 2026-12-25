@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <header className="border-border border-b bg-black/40">
           <nav
             aria-label="Main"
-            className="mx-auto flex min-h-[3.75rem] w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6"
+            className="mx-auto flex h-[3.75rem] w-full max-w-5xl items-center justify-between gap-x-6 px-4 sm:px-6"
           >
             <Link
               href="/"

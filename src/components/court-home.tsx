@@ -15,6 +15,7 @@ import type { Version } from "@/lib/models";
 import { INTRO } from "@/lib/view/intro";
 import {
   INITIAL_FLOW,
+  boxClickContinues,
   entryLength,
   entryText,
   flowReducer,
@@ -78,7 +79,10 @@ export function CourtHome({ initialText }: { initialText: string }) {
   }, [flow, reduced]);
 
   return (
-    <Hall dim={flow.step === "choice"}>
+    <Hall
+      dim={flow.step === "choice"}
+      className={flow.step === "choice" ? undefined : "hall-fit"}
+    >
       <div className="scene">
         {flow.step === "title" ? (
           <TitleScene
@@ -93,7 +97,6 @@ export function CourtHome({ initialText }: { initialText: string }) {
             reduced={reduced}
             continueRef={continueRef}
             onContinue={() => dispatch({ type: "continue", instant: reduced })}
-            onComplete={() => dispatch({ type: "complete" })}
             onBack={() => dispatch({ type: "back" })}
             onSkip={() => dispatch({ type: "skip" })}
           />
@@ -117,7 +120,7 @@ function Crest() {
   return (
     <svg
       viewBox="0 0 80 80"
-      className="h-20 w-20"
+      className="h-[clamp(3.5rem,10dvh,5rem)] w-[clamp(3.5rem,10dvh,5rem)]"
       aria-hidden="true"
       focusable="false"
     >
@@ -150,18 +153,21 @@ function TitleScene({
   onSkip: () => void;
 }) {
   return (
-    <div className="flex w-full flex-1 flex-col items-center justify-center gap-5 text-center">
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 text-center">
       <Crest />
       <div>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-accent text-5xl font-bold sm:text-7xl"
-          style={{ textShadow: "0 0 28px rgba(246, 185, 74, 0.35)" }}
+          className="text-accent font-bold"
+          style={{
+            fontSize: "clamp(2.6rem, min(11vw, 8dvh), 4.5rem)",
+            textShadow: "0 0 28px rgba(246, 185, 74, 0.35)",
+          }}
         >
           The Final Judgment
         </h1>
-        <p className="font-display mt-3 text-2xl sm:text-3xl">
+        <p className="font-display mt-2 text-2xl sm:text-3xl">
           The Tribunal of Case TRB-JS-001
         </p>
       </div>
@@ -179,11 +185,16 @@ function TitleScene({
         <Link href="/runs">Past runs</Link>
       </p>
       <div
-        className="mt-4 flex items-end justify-center gap-1 sm:gap-3"
+        className="mt-2 flex w-full max-w-3xl items-end justify-center gap-1 sm:gap-3"
         aria-hidden="true"
       >
         {speakersInOrder().map((who) => (
-          <Figure key={who} who={who} state="dim" className="h-16 w-auto sm:h-24" />
+          <Figure
+            key={who}
+            who={who}
+            state="dim"
+            className="h-auto max-w-[5.2rem] min-w-0 flex-1"
+          />
         ))}
       </div>
     </div>
@@ -196,7 +207,6 @@ function IntroScene({
   reduced,
   continueRef,
   onContinue,
-  onComplete,
   onBack,
   onSkip,
 }: {
@@ -205,48 +215,62 @@ function IntroScene({
   reduced: boolean;
   continueRef: React.Ref<HTMLButtonElement>;
   onContinue: () => void;
-  onComplete: () => void;
   onBack: () => void;
   onSkip: () => void;
 }) {
   const entry = INTRO[index];
   const full = entryText(index);
-  const shown = reduced ? full : visibleText(full, revealed);
-  const spoken = `${entry.name}. ${entry.role}. ${entry.lines.join(" ")}`;
+  const shown = reduced ? full : visibleText(full, revealed);  const spoken = `${entry.name}. ${entry.role}. ${entry.lines.join(" ")}`;
 
   return (
-    <div className="flex w-full flex-1 flex-col items-center">
+    <div className="intro">
       <h1 className="sr-only">The introduction</h1>
       {/* Screen readers get each full line at once, not letter by letter. */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {spoken}
       </div>
 
-      <div className="flex w-full flex-1 items-end justify-center pb-2">
-        <div key={index} className="rise-in">
-          <Figure who={entry.speaker} state="lit" className="figure-stage" />
+      <div className="intro-stage">
+        <div className="intro-stage-inner">
+          <div key={index} className="rise-in">
+            <Figure who={entry.speaker} state="lit" className="figure-stage" />
+          </div>
         </div>
       </div>
 
       <div
-        className="dialogue mt-6"
-        // Clicking the box shows the whole line; Continue moves on.
-        onClick={onComplete}
+        className="dialogue"
+        // A click on the box is the same as Continue, except on a control
+        // inside it, or when the reader is selecting text.
+        onClick={(e) => {
+          const onControl = (e.target as HTMLElement).closest("button, a") !== null;
+          const selected = window.getSelection()?.toString() ?? "";
+          if (boxClickContinues(onControl, selected)) onContinue();
+        }}
       >
         <p className="name-plate">{entry.name}</p>
-        <p className="text-muted mb-2">{entry.role}</p>
-        <div className="grid text-xl leading-8" aria-hidden="true">
-          <div className="invisible col-start-1 row-start-1">
-            <Paragraphs text={full} />
-          </div>
+        <button type="button" className="link-button dialogue-skip" onClick={onSkip}>
+          Skip to the case
+        </button>
+        {/* Every entry is laid out in the same cell, so the box keeps one
+            height for all speakers; only the current one is visible. */}
+        <div className="dialogue-text grid" aria-hidden="true">
+          {INTRO.map((other, i) => (
+            <div key={i} className="invisible col-start-1 row-start-1">
+              <p>{other.role}</p>
+              <div className="mt-1">
+                <Paragraphs text={entryText(i)} />
+              </div>
+            </div>
+          ))}
           <div className="col-start-1 row-start-1">
-            <Paragraphs text={shown} />
+            <p className="text-muted">{entry.role}</p>
+            <div className="mt-1">
+              <Paragraphs text={shown} />
+            </div>
           </div>
         </div>
-        <div
-          className="mt-4 flex flex-wrap items-center gap-3"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="dialogue-actions">
           <button type="button" className="ghost-button" onClick={onBack}>
             Back
           </button>
@@ -258,17 +282,11 @@ function IntroScene({
           >
             Continue
           </button>
-          <button type="button" className="link-button ml-auto" onClick={onSkip}>
-            Skip to the case
-          </button>
+          <p className="text-muted ml-auto">{progressLabel(index)}</p>
         </div>
-        <p className="text-muted mt-3">{progressLabel(index)}</p>
       </div>
 
-      <ul
-        className="mt-5 flex flex-wrap justify-center gap-2"
-        aria-hidden="true"
-      >
+      <ul className="speaker-chips" aria-hidden="true">
         {speakersInOrder().map((who) => {
           const current = who === entry.speaker;
           return (

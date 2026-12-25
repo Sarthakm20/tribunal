@@ -8,6 +8,7 @@ import {
   entryLength,
   entryText,
   flowReducer,
+  boxClickContinues,
   progressLabel,
   speakersInOrder,
   visibleText,
@@ -149,6 +150,32 @@ describe("the home page steps", () => {
     expect(flowReducer(choice, { type: "tick", amount: 3 })).toBe(choice);
     expect(flowReducer(choice, { type: "continue", instant })).toBe(choice);
     expect(flowReducer(INITIAL_FLOW, { type: "back" })).toBe(INITIAL_FLOW);
+  });
+});
+
+describe("a click on the dialogue box", () => {
+  const instant = false;
+
+  it("is Continue: completes a half-typed line, then moves on", () => {
+    let flow = flowReducer(INITIAL_FLOW, { type: "enter", instant });
+    flow = flowReducer(flow, { type: "tick", amount: 4 });
+    expect(boxClickContinues(false, "")).toBe(true);
+
+    flow = flowReducer(flow, { type: "continue", instant }); // first click
+    expect(flow.index).toBe(0);
+    expect(flow.revealed).toBe(entryLength(0));
+
+    flow = flowReducer(flow, { type: "continue", instant }); // second click
+    expect(flow.index).toBe(1);
+  });
+
+  it("does nothing when it lands on a button or link inside the box", () => {
+    expect(boxClickContinues(true, "")).toBe(false);
+  });
+
+  it("does nothing while text is selected", () => {
+    expect(boxClickContinues(false, "After the fall")).toBe(false);
+    expect(boxClickContinues(false, "   ")).toBe(true);
   });
 });
 

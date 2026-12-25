@@ -147,6 +147,27 @@ const HOODS: Record<Hood, string> = {
   cap: "M80 54 Q120 28 160 54 Q172 82 170 112 Q170 150 154 162 L86 162 Q70 150 70 112 Q68 82 80 54 Z",
 };
 
+/**
+ * Open paths along the outer left edge only: from the bottom of the robe up
+ * the shoulder to the neck, and from the bottom of the hood up to its top.
+ * Nothing is drawn across the neck.
+ */
+const SHOULDER_RIM: Record<Shoulders, string> = {
+  broad: "M18 280 L26 206 Q32 168 78 150",
+  round: "M30 280 L36 212 Q44 172 84 152",
+  narrow: "M46 280 L52 214 Q58 178 90 155",
+  sloped: "M24 280 L40 224 Q52 178 88 157",
+  formal: "M28 280 L32 198 Q36 160 80 150",
+};
+
+const HOOD_RIM: Record<Hood, string> = {
+  pointed: "M90 162 Q72 150 74 118 Q78 60 120 12",
+  round: "M86 162 Q66 150 66 104 Q66 26 120 24",
+  deep: "M80 164 Q58 152 58 112 Q54 20 120 18",
+  slim: "M94 162 Q80 148 80 108 Q80 22 120 16",
+  cap: "M86 162 Q70 150 70 112 Q68 82 80 54 Q100 41 120 41",
+};
+
 const COLLARS: Record<Collar, string[]> = {
   none: [],
   stand: ["M80 160 L88 138 Q120 152 152 138 L160 160 Q120 176 80 160 Z"],
@@ -169,8 +190,16 @@ function Emblem({ kind, stroke }: { kind: Emblem; stroke: string }) {
   switch (kind) {
     case "horn":
       return (
+        // A curved horn, mouthpiece at lower left, flared bell at upper right,
+        // centred on the emblem point (120, 214).
         <g {...common}>
-          <path d="M96 226 C96 206 116 198 134 202 L148 192 L152 218 L136 212 C122 210 114 216 112 230 Z" />
+          <path
+            d="M97 230 C99 210 116 199 140 196 L146 208 C128 211 114 219 108 233 Z"
+            fill={stroke}
+            fillOpacity={0.3}
+          />
+          <ellipse cx="143" cy="202" rx="3.5" ry="8" transform="rotate(-20 143 202)" fill="#000" fillOpacity={0.5} />
+          <path d="M113 207 L119 216 M123 203 L127 213" strokeWidth={2} />
         </g>
       );
     case "shield":
@@ -312,9 +341,6 @@ export function Figure({
         <mask id={id("mask")}>
           <rect width="240" height="280" fill={ref("fade")} />
         </mask>
-        <clipPath id={id("candle-side")}>
-          <rect x="0" y="0" width="112" height="280" />
-        </clipPath>
       </defs>
 
       <g mask={ref("mask")}>
@@ -355,9 +381,9 @@ export function Figure({
         />
 
         {/* rim light from the candle side */}
-        <g clipPath={ref("candle-side")} fill="none" strokeLinecap="round">
-          <path d={SHOULDERS[look.shoulders]} stroke={GOLD} strokeWidth="2.5" opacity="0.6" />
-          <path d={HOODS[look.hood]} stroke={GOLD} strokeWidth="2.5" opacity="0.7" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={SHOULDER_RIM[look.shoulders]} stroke={GOLD} strokeWidth="2.5" opacity="0.6" />
+          <path d={HOOD_RIM[look.hood]} stroke={GOLD} strokeWidth="2.5" opacity="0.7" />
         </g>
 
         {/* chest emblem */}

@@ -87,7 +87,7 @@ function Advocate({
           className="h-20 w-auto shrink-0"
         />
         <div className="min-w-0">
-          <h4 className="text-2xl font-bold">{profile.name}</h4>
+          <h4 className="reading-caps text-2xl">{profile.name}</h4>
           <p className="text-muted">
             {profile.title}. Speaks for {profile.speaksFor}.
           </p>

@@ -28,7 +28,7 @@ export default async function PastRuns() {
         <ul className="mt-6 space-y-4">
           {data.runs.map((run) => (
             <li key={run.id} className="record-card p-4">
-              <p className="font-display text-2xl font-bold">
+              <p className="reading-caps text-2xl">
                 <Link href={`/runs/${run.id}`}>
                   Case {run.caseId}
                   <span className="sr-only">

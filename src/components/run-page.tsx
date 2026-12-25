@@ -124,7 +124,7 @@ export function RunPage({
         </h1>
         {question ? (
           <>
-            <h2 className="text-muted mt-4 text-base font-semibold tracking-widest uppercase">
+            <h2 className="reading-caps text-muted mt-4 text-base tracking-widest uppercase">
               Question
             </h2>
             <p className="mt-1 text-lg whitespace-pre-wrap wrap-anywhere">

@@ -18,7 +18,6 @@ export type Flow = {
 export type FlowAction =
   | { type: "enter"; instant: boolean }
   | { type: "continue"; instant: boolean }
-  | { type: "complete" }
   | { type: "back" }
   | { type: "skip" }
   | { type: "again"; instant: boolean }
@@ -54,6 +53,18 @@ export function speakersInOrder(): Speaker[] {
   return seen;
 }
 
+/**
+ * Does a click on the dialogue box count as Continue? Not when the click
+ * landed on a button or link inside the box (that control acts alone), and
+ * not when the reader has selected text (selecting must not move on).
+ */
+export function boxClickContinues(
+  onControl: boolean,
+  selectedText: string,
+): boolean {
+  return !onControl && selectedText.trim().length === 0;
+}
+
 function startEntry(index: number, instant: boolean): Flow {
   return {
     step: "intro",
@@ -70,10 +81,6 @@ export function flowReducer(flow: Flow, action: FlowAction): Flow {
 
     case "skip":
       return { ...flow, step: "choice" };
-
-    case "complete":
-      if (flow.step !== "intro") return flow;
-      return { ...flow, revealed: entryLength(flow.index) };
 
     case "tick":
       if (flow.step !== "intro") return flow;

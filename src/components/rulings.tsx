@@ -33,7 +33,12 @@ export function Rulings({
           const state = describeAgent(agent, now);
           const modelLine = agentModelLine(version, agent);
           return (
-            <article key={agent.key} className="record-card min-w-0 p-4">
+            // From 3 columns up each card spans 3 shared rows (name, model,
+            // ruling), so the verdict panels and state boxes start level.
+            <article
+              key={agent.key}
+              className="record-card min-w-0 p-4 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0"
+            >
               <div className="flex items-end gap-3">
                 <Figure
                   who={agent.key as JudgeKey}
@@ -41,13 +46,15 @@ export function Rulings({
                   className="h-24 w-auto shrink-0"
                 />
                 <div className="min-w-0">
-                  <h3 className="text-2xl font-bold">{profile.name}</h3>
+                  <h3 className="reading-caps text-2xl">{profile.name}</h3>
                   <p className="text-muted">Based on {profile.basedOn}</p>
                 </div>
               </div>
-              {modelLine ? (
-                <p className="text-muted mt-2 wrap-anywhere">{modelLine}</p>
-              ) : null}
+              <div>
+                {modelLine ? (
+                  <p className="text-muted mt-2 wrap-anywhere">{modelLine}</p>
+                ) : null}
+              </div>
               <div className="mt-4">
                 {state.kind === "judge_ok" ? (
                   <Ruling output={state.output} />

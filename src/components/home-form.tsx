@@ -113,7 +113,7 @@ export function HomeForm({
               onChange={() => onVersionChange(value)}
             />
             <span className="version-mark" aria-hidden="true" />
-            <span className="font-display text-2xl leading-tight font-bold">
+            <span className="reading-caps text-2xl">
               {line}
             </span>
             <span className="seal-row" aria-hidden="true">
