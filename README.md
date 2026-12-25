@@ -6,8 +6,8 @@ The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Tar
 
 Built for the Agentic Software Engineering course at Plaksha University by directing a coding agent: OpenCode for the first turn, then Claude Code (see [decision 0007](docs/decisions/0007-builder-claude-code.md)).
 
-- **Deployed app:** https://tribunals-chi.vercel.app
-- **Status:** Both versions are built: one LLM for all 7 participants, or 7 LLMs, one for each. Checks on the deployed app are in progress (see `docs/PLAN.md`)
+- **Deployed app:** https://tribunal-five-tau.vercel.app
+- **Status:** Both versions are built: one LLM for all 7 participants, or 7 LLMs, one for each. Both were run on the deployed app ([results and screenshots](docs/verification/live-check.md))
 
 ## The two versions
 
@@ -27,6 +27,7 @@ To check a run, open it and expand **For reviewers**: it shows the exact message
 | Why the main choices were made | [`docs/decisions/`](docs/decisions/) |
 | How each agent turn is run, checked, and committed | [`docs/PROCESS.md`](docs/PROCESS.md) |
 | Every agent turn: prompt, output, verification | [`docs/turns/`](docs/turns/) |
+| What was checked on the deployed app, and what was not | [`docs/verification/live-check.md`](docs/verification/live-check.md) |
 | The phases and their status | [`docs/PLAN.md`](docs/PLAN.md) |
 | The case text the agents receive | [`assets/`](assets/) |
 
