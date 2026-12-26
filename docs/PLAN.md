@@ -17,4 +17,4 @@ Phases and turns. Status is updated as each turn lands; the turn records in `doc
 | 8. Version 2 | 007 | 7 participants, 7 LLMs, in the same app | FR-2.7 to FR-2.9 | **29.12 23:55** | **Done**, accepted (`docs/turns/007.md`) |
 | 9. Court front end | 008, 009 | Title screen, spoken introduction, choice of version, court design on every page | DS-1 to DS-4, FR-5.x | 27.12 | **Done**, accepted (`docs/turns/008.md`, `009.md`) |
 | 10. Throne room | 010, 011 | Read-only charge sheet, seats with signs, throne room, opening scene | FR-1.1, DS-1, DS-2 | 27.12 | **Done**, accepted (`docs/turns/010.md`, `011.md`) |
-| 11. Comic-book court | 012 | Original characters with faces, medieval courtroom, cover-style title screen; owner approves it locally before it goes live | DS-1, DS-2, NFR-5 | 28.12 | In progress |
+| 11. Comic-book court | 012, 013 | Original characters with faces, medieval courtroom, cover-style title screen; owner approves it locally before it goes live | DS-1, DS-2, NFR-5 | 28.12 | In progress |
