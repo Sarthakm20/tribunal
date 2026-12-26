@@ -202,7 +202,7 @@ A missing variable produces a clear failure on the affected request (FR-4.3), no
 
 ## 7. Design specification
 
-The interface is specified here and judged against this text. It looks like a medieval court, with original art: no actor's likeness, footage, logo, house emblem or prop from the TV series (decision 0012). It should teach its own use: a stranger should know what to do next without instructions.
+The interface is specified here and judged against this text. It looks like a medieval court, with original art: no actor's likeness, footage, logo, house emblem or prop from the TV series (decision 0012), drawn as an inked comic book (decision 0014). It should teach its own use: a stranger should know what to do next without instructions.
 
 ### 7.1 User flow (DS-1)
 
@@ -298,6 +298,7 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-27 | The court is drawn as an original comic book: characters with faces, a medieval courtroom, a cover-style title screen (decision 0014). No change to runs, prompts or API. |
 | 0.5 | 2026-12-26 | The charge sheet is read-only on the page; seats with signs, a throne room and an opening scene (decision 0013). |
 | 0.4 | 2026-12-26 | New front end: title screen, spoken introduction and choice of version (§7.1, §7.3, decision 0012). No change to runs, prompts or API. |
 | 0.3 | 2026-12-24 | Version 2: the 7 models (decision 0011), the version choice on the home page, FR-2.9, models named per participant. Q1 and Q4 answered. |

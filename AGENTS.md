@@ -4,7 +4,7 @@ You are the coding agent (the **builder**) building **the Tribunal**. Read this 
 
 This file is written for the builder session that receives a turn prompt. The operator, who prepares turns, commits, and verifies, follows `docs/PROCESS.md`.
 
-Last updated: 2026-12-26 (before turn 010: read-only charge sheet and throne room, decision 0013).
+Last updated: 2026-12-27 (before turn 012: comic-book court, decision 0014).
 
 ## What the project is, in four lines
 
@@ -72,7 +72,7 @@ Before you finish a turn, run `npm run typecheck`, `npm run lint`, and `npm test
 - Errors carry plain-language messages a user can read (they are shown in the UI per SPEC §7.4).
 - Agent keys are exactly: `jon-snow`, `tyrion-lannister`, `daenerys-targaryen`, `grey-worm`, `judge-a`, `judge-b`, `judge-c`.
 - Verdict values are exactly `"JUSTIFIED"` and `"NOT JUSTIFIED"`.
-- The interface is TypeScript (`.tsx`) with original art: no likeness, logo, emblem or prop from the TV series (decision 0012).
+- The interface is TypeScript (`.tsx`) with original art: no likeness, logo, emblem or prop from the TV series (decision 0012). The style is inked comic-book art (decision 0014).
 - UI text is plain and short. No emoji. Both verdict values get the same visual weight.
 
 ## How each turn works
@@ -102,6 +102,7 @@ Do not run `git commit`, `git push`, or change git config — the operator commi
 |---|---|
 | 2026-12-21 | First version: project summary, the 6 rules, stack, layout, commands, conventions, turn protocol. |
 | 2026-12-21 | Builder changed from OpenCode to Claude Code (decision 0007). Wording made tool-neutral; added who this file is for. `CLAUDE.md` imports this file, so it stays the single context file. Rules unchanged. |
+| 2026-12-27 | Comic-book court (0014): original people with faces, no hoods. The 6 rules are unchanged. |
 | 2026-12-26 | The charge sheet is read-only on the page (0013). The 6 rules are unchanged. |
 | 2026-12-26 | Court front end (0012): original art only, TypeScript only. The 6 rules are unchanged. |
 | 2026-12-24 | Version 2 may now be built (0011). Rules unchanged. |
