@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { EntranceArt } from "@/components/entrance-cover";
 import { Figure } from "@/components/figure";
 import { Hall } from "@/components/hall";
 import { HomeForm } from "@/components/home-form";
@@ -91,8 +92,9 @@ export function CourtHome({
     <Hall
       dim={flow.step === "choice"}
       className={flow.step === "choice" ? undefined : "hall-fit"}
+      art={flow.step === "title" ? <EntranceArt /> : undefined}
     >
-      <div className="scene">
+      <div className={flow.step === "title" ? "scene scene-cover" : "scene"}>
         {flow.step === "title" ? (
           <TitleScene
             headingRef={titleRef}
@@ -124,34 +126,6 @@ export function CourtHome({
   );
 }
 
-function Crest() {
-  // Abstract heraldry: a ring of seven points around a diamond.
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      className="h-[clamp(2.6rem,7dvh,4.5rem)] w-[clamp(2.6rem,7dvh,4.5rem)]"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="40" cy="40" r="34" fill="none" stroke="#e8c77a" strokeWidth="2" />
-      <path d="M40 18 L62 40 L40 62 L18 40 Z" fill="none" stroke="#e8c77a" strokeWidth="2" />
-      {Array.from({ length: 7 }, (_, i) => {
-        const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
-        return (
-          <circle
-            key={i}
-            cx={40 + Math.cos(a) * 34}
-            cy={40 + Math.sin(a) * 34}
-            r="3.4"
-            fill="#e8c77a"
-          />
-        );
-      })}
-      <circle cx="40" cy="40" r="4" fill="#9a2f26" stroke="#e8c77a" />
-    </svg>
-  );
-}
-
 function TitleScene({
   headingRef,
   onEnter,
@@ -161,38 +135,29 @@ function TitleScene({
   onEnter: () => void;
   onSkip: () => void;
 }) {
+  // The picture is the cover; this is the caption slab in its lower third.
   return (
-    // Text at the top, the choices at the bottom: the empty throne stays
-    // visible in the space between them.
-    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-between text-center">
-      <div className="flex flex-col items-center gap-2 sm:gap-3">
-        <Crest />
-        <div>
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-accent font-bold"
-            style={{
-              fontSize: "clamp(2.4rem, min(11vw, 7.5dvh), 4.25rem)",
-              textShadow: "0 2px 12px rgba(0, 0, 0, 0.9)",
-            }}
-          >
-            The Final Judgment
-          </h1>
-          <p className="font-display mt-1 text-xl sm:text-3xl">
-            The Tribunal of Case TRB-JS-001
-          </p>
-        </div>
-        <p className="max-w-xl text-base text-balance sm:text-xl">
+    <div className="cover-caption">
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="cover-title"
+        data-text="The Final Judgment"
+      >
+        The Final Judgment
+      </h1>
+      <p className="font-display cover-subtitle">
+        The Tribunal of Case TRB-JS-001
+      </p>
+      <div className="cover-row">
+        <p className="cover-sentence">
           Four advocates argue. Three judges rule alone. The final judgment is
           yours.
         </p>
-      </div>
-      <div className="flex flex-col items-center gap-2 sm:gap-3">
         <button type="button" className="primary-button" onClick={onEnter}>
           Enter the court
         </button>
-        <p className="flex flex-wrap justify-center gap-x-8 gap-y-1">
+        <p className="cover-links">
           <button type="button" className="link-button" onClick={onSkip}>
             Skip to the case
           </button>
@@ -253,6 +218,8 @@ function IntroScene({
                 {advocate ? <Sign name={advocate.name} /> : null}
               </div>
               <Figure who={entry.speaker} state="lit" className="figure-stage" />
+              {/* a timber ledge under the figure, where the drawing is cut at the waist */}
+              <span className="stage-ledge" aria-hidden="true" />
             </div>
           )}
         </div>
