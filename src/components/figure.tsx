@@ -3,7 +3,7 @@ import type { AgentState } from "@/lib/view/agent-state";
 import type { Speaker } from "@/lib/view/intro";
 import { darken, lighten } from "./colour";
 import { PEOPLE, ROBES } from "./people";
-import { INK } from "./people/parts";
+import { INK, MIRROR } from "./people/ink";
 
 /**
  * The court's people, drawn in code as an inked comic (decision 0014). Each
@@ -26,6 +26,13 @@ export const PARTICIPANT_COLOURS: readonly string[] = [
 ];
 
 export const WAX_RED = "#9a2f26";
+
+/**
+ * Everyone is drawn facing right and mirrored when they face left: the
+ * prosecution turns to its left, the defence to its right, and the three
+ * judges all turn the same way.
+ */
+const FACES_LEFT: ReadonlySet<FigureKey> = new Set<FigureKey>(["daenerys-targaryen", "grey-worm", "judge-a", "judge-b", "judge-c"]);
 
 /** Lit while the agent runs, dimmed while it waits or was not run. */
 export function figureStateFor(kind: AgentState["kind"]): FigureState {
@@ -51,6 +58,7 @@ export function Figure({
 }) {
   const uid = `f${useId().replace(/:/g, "")}`;
   const Person = PEOPLE[who];
+  const flip = FACES_LEFT.has(who);
   return (
     <svg
       viewBox="0 0 240 280"
@@ -67,7 +75,9 @@ export function Figure({
         </clipPath>
       </defs>
       <g clipPath={`url(#${uid}-all)`}>
-        <Person uid={uid} detail={detail} />
+        <g transform={flip ? MIRROR : undefined}>
+          <Person uid={uid} detail={detail} flip={flip} />
+        </g>
       </g>
     </svg>
   );

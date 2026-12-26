@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { PersonProps } from "./parts";
+import type { PersonProps } from "./ink";
 import { Book } from "./book";
 import { Herald } from "./herald";
 import { JudgeA, JudgeB, JudgeC } from "./judges";

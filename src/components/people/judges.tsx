@@ -1,111 +1,147 @@
-import { Brow, Eye, FaceBase, INK, Line, Mouth, Neck, Nose, Shape, faceShape, toneOf, type PersonProps } from "./parts";
-import { JudgeBody, JudgeShade, LitEye } from "./judge-body";
-import { darken, lighten } from "../colour";
+import { Head, Neck } from "./head";
+import { Hair, Line, Locks, Shape, stepsOf, toneOf, type PersonProps } from "./ink";
+import { JUDGE_TILT, JudgeBody } from "./judge-body";
 import { ROBES } from "./robes";
 
 /**
- * The three judges. They share one robe cut, pose, scale and finish
- * (JudgeBody). The right half of each face is in a hard ink shadow; only the
- * eye catches the light. No hoods.
+ * The three judges. They share one robe cut, pose, scale, finish and head
+ * angle (JudgeBody, JUDGE_TILT: chins down, looking from the bench). The near
+ * half of each face is in a hard blue-black shadow; the lit half shows. No
+ * hoods. All three face the same way.
  */
 
+const NIGHT = 0.72;
+
 /** Judge A: a woman of about seventy. Fair lined skin, iron-grey hair in a severe low knot, a high forehead. */
-export function JudgeA({ uid, detail }: PersonProps) {
-  const tone = toneOf("#dcbfa6");
-  const hair = "#858992";
-  const face = faceShape({ halfW: 36, cheek: 94, jw: 25, jy: 132, cw: 11, chin: 150 });
-  const cap = "M84 96 Q78 56 106 47 Q120 43 134 47 Q162 56 156 96 Q152 76 140 68 Q130 62 120 62 Q110 62 100 68 Q88 76 84 96 Z";
-  const knot = "M72 142 Q64 124 80 118 Q98 116 100 134 Q98 152 80 154 Q74 152 72 142 Z";
+export function JudgeA({ uid, detail, flip }: PersonProps) {
+  const tone = toneOf("#d6b89e");
+  const hair = stepsOf("#8a8e98");
   return (
     <g>
-      <Shape d={knot} fill={hair} ink={3.6} />
-      <Line d="M72 132 Q84 126 96 130 M74 142 Q86 136 98 142" w={1.4} />
-      <Line d="M70 130 L82 150" w={2.2} />
-      <JudgeBody uid={uid} robe={ROBES["judge-a"]} brooch="plumb" tone={tone} detail={detail} />
-      <Neck uid={uid} tone={tone} x={105} w={30} top={136} bottom={168} />
-      <FaceBase uid={uid} face={face} tone={tone} detail={detail} earY={104} hideShade />
-      <Shape d={cap} fill={hair} ink={4} />
-      <Shape d="M100 47 Q84 58 84 96 Q88 70 110 50 Z" fill={lighten(hair, 0.3)} />
-      <Line d="M120 62 Q119 54 120 44" w={1.8} />
-      {detail ? <Line d="M96 62 Q110 52 124 50 M144 64 Q136 54 128 50" w={1.3} colour="#3a3c44" /> : null}
-
-      <Eye id={`${uid}-el`} cx={103} cy={98} side="l" w={14} h={6.4} lift={0.5} iris="#5f7a95" detail={detail} lid={0.18} lidFill={tone.skin} />
-      <Brow x1={113} y1={86} x2={91} y2={85} t={3} arch={2} fill={hair} />
-      <Brow x1={127} y1={86} x2={149} y2={85} t={3} arch={2} fill={hair} />
-      <Nose cx={121} top={96} bottom={121} w={11} tone={tone} detail={detail} />
-      <Mouth cx={121} y={135} w={20} cm={2} tone={{ ...tone, lip: lighten(tone.lip, 0.25) }} detail={false} />
-      {detail ? (
-        <Line d="M101 120 Q96 130 99 140 M141 120 Q146 130 143 140 M100 70 Q120 66 140 70 M104 76 Q120 72 136 76 M88 102 L84 100 M88 107 L83 108" w={1.2} colour="#7a5a48" />
-      ) : null}
-      <JudgeShade uid={uid} paths={[face.d, cap]} faceRim={face.rim} eye={<LitEye id={`${uid}-er`} cx={137} cy={98} iris="#5f7a95" detail={detail} h={6.4} lid={0.18} />} />
+      {/* the low knot at the back of the head */}
+      <Hair id={`${uid}-knot`} d="M72 118 C60 108 66 90 82 92 C98 94 100 110 92 122 C86 130 76 128 72 118 Z" steps={hair} flip={flip} detail={detail} locks={[[96, 100, 72, 114, -3], [92, 94, 68, 106, -3]]} gap={2.6} />
+      <Line d="M68 106 L84 128" w={2.2} />
+      <Neck uid={uid} tone={tone} flip={flip} detail={detail} wide={0.84} />
+      <JudgeBody uid={uid} robe={ROBES["judge-a"]} brooch="plumb" tone={tone} detail={detail} flip={flip} women />
+      <Head
+        uid={uid}
+        flip={flip}
+        detail={detail}
+        tilt={JUDGE_TILT}
+        spec={{ tone, jaw: 0.25, chin: 0, age: 1, brow: { fill: hair.s1, w: 2.6, lift: 1, angle: 1 }, iris: "#6f8eab", lid: 0.45, nose: 0.94, cheek: 1, frown: 0.9, lips: 0.6, lipColour: "#a8705e", night: NIGHT, size: 0.97 }}
+        above={
+          <g>
+            <Shape d="M84 90 L79 80 C76 52 90 30 119 29 C148 30 160 50 155 86 Q152 66 124 52 Q92 64 84 90 Z" fill={hair.s1} ink={3} />
+            <Locks
+              steps={hair}
+              detail={detail}
+              locks={[
+                [124, 52, 104, 34, 90, 40, 12],
+                [122, 50, 96, 46, 80, 62, 13],
+                [120, 54, 92, 60, 78, 82, 13],
+                [116, 58, 92, 72, 82, 98, 10],
+                [126, 50, 144, 34, 152, 52, 12],
+                [128, 53, 152, 54, 157, 74, 12],
+                [132, 58, 152, 66, 156, 90, 8],
+              ]}
+            />
+          </g>
+        }
+      />
     </g>
   );
 }
 
 /** Judge B: a heavy man of about fifty-five. Deep brown skin, a full black beard with two grey streaks, calm heavy-lidded eyes. */
-export function JudgeB({ uid, detail }: PersonProps) {
+export function JudgeB({ uid, detail, flip }: PersonProps) {
   const tone = toneOf("#74492f");
-  const hair = "#16111a";
-  const grey = "#a9a9b0";
-  const face = faceShape({ halfW: 43, cheek: 94, jw: 37, jy: 128, cw: 21, chin: 150 });
-  const cap = "M78 98 Q72 54 104 42 Q120 38 136 42 Q168 54 162 98 Q158 76 146 69 Q120 58 94 69 Q82 76 78 98 Z";
-  const beard = "M77 102 Q72 144 96 162 Q120 182 144 162 Q168 144 163 102 Q158 126 148 131 Q120 121 92 131 Q82 126 77 102 Z";
+  const hair = stepsOf("#17121b");
+  const grey = stepsOf("#a9a9b0");
   return (
     <g>
-      <JudgeBody uid={uid} robe={ROBES["judge-b"]} brooch="balance" tone={tone} detail={detail} />
-      <Neck uid={uid} tone={tone} x={102} w={36} top={136} bottom={168} />
-      <FaceBase uid={uid} face={face} tone={tone} detail={detail} earY={104} hideShade />
-      <Shape d={cap} fill={hair} ink={4} />
-      <Shape d="M104 42 Q84 54 80 90 Q86 66 112 46 Z" fill="#4a4456" />
-
-      <Eye id={`${uid}-el`} cx={101} cy={99} side="l" w={15} h={7} lift={0.4} iris="#3a2414" detail={detail} lid={0.5} lidFill={tone.skin} />
-      <Brow x1={114} y1={87} x2={88} y2={85} t={5} arch={1} fill={hair} />
-      <Brow x1={127} y1={87} x2={153} y2={85} t={5} arch={1} fill={hair} />
-      <Nose cx={121} top={96} bottom={119} w={16} tone={tone} detail={detail} />
-      <Shape d={beard} fill={hair} ink={3.6} />
-      <Shape d="M96 133 Q92 152 104 170 Q100 150 108 134 Z" fill={grey} />
-      <Shape d="M144 133 Q148 152 136 170 Q140 150 132 134 Z" fill={darken(grey, 0.2)} />
-      <Shape d="M92 108 Q86 122 90 134 Q96 120 98 112 Z" fill="#4a4456" />
-      <Mouth cx={121} y={138} w={22} cm={0.6} tone={{ ...tone, lip: "#7a4a3c", shade: "#2a1a16" }} detail={detail} />
-      <Shape d="M120 125 Q106 120 96 128 Q108 130 120 132 Q132 130 144 128 Q134 120 120 125 Z" fill={hair} ink={2.4} />
-      {detail ? <Line d="M104 150 Q110 164 118 174 M136 150 Q130 164 122 174 M92 140 Q96 152 102 160" w={1.3} colour="#3a3446" /> : null}
-      <JudgeShade uid={uid} paths={[face.d, cap, beard]} faceRim={face.rim} eye={<LitEye id={`${uid}-er`} cx={139} cy={99} iris="#3a2414" detail={detail} w={15} lid={0.5} />} />
+      <Neck uid={uid} tone={tone} flip={flip} detail={detail} wide={1.18} />
+      <JudgeBody uid={uid} robe={ROBES["judge-b"]} brooch="balance" tone={tone} detail={detail} flip={flip} />
+      <Head
+        uid={uid}
+        flip={flip}
+        detail={detail}
+        tilt={JUDGE_TILT}
+        spec={{ tone, jaw: 1, chin: 1, age: 0.55, brow: { fill: hair.base, w: 5, angle: 0.8 }, iris: "#4a2c16", lid: 0.8, nose: 1.22, cheek: 0.4, frown: 0.3, lips: 1.4, lipColour: "#7a4438", night: NIGHT, size: 1.03 }}
+        above={
+          <g>
+            {/* close-cropped hair with a hard hairline */}
+            <Shape d="M86 100 L81 90 C76 56 90 33 119 32 C148 33 161 56 155 98 L152 82 Q150 70 144 64 L134 61 Q118 58 104 62 L96 68 Q90 76 90 86 Z" fill={hair.base} ink={3} />
+            <Shape d="M90 60 Q98 42 116 38 Q104 48 100 60 Z" fill={hair.hi} opacity="0.8" />
+            {/* the full beard in heavy locks, with two grey streaks */}
+            <Shape d="M84 102 L88 134 Q94 158 114 172 Q126 178 138 170 Q152 158 154 104 L148 126 Q140 128 137 124 Q126 126 114 124 Q108 130 98 128 Z M112 135 Q126 145 140 134.6 Q126 129 112 135 Z" fill={hair.base} ink={2.8} />
+            <Locks
+              steps={hair}
+              detail={detail}
+              locks={[
+                [89, 118, 86, 142, 98, 158, 11],
+                [150, 118, 154, 142, 144, 158, 10],
+                [98, 134, 96, 156, 110, 172, 12],
+                [144, 134, 146, 156, 136, 172, 11],
+                [118, 148, 118, 164, 124, 180, 12],
+                [122, 126, 108, 126, 100, 140, 8],
+                [130, 126, 142, 126, 149, 138, 8],
+              ]}
+            />
+            <Locks steps={grey} detail={detail} locks={[[109, 142, 106, 160, 116, 178, 7], [137, 142, 140, 160, 131, 178, 7]]} />
+          </g>
+        }
+      />
     </g>
   );
 }
 
 /** Judge C: a lean person of about thirty-five. Tan skin, straight dark chin-length hair, one eye under a plain cloth patch. */
-export function JudgeC({ uid, detail }: PersonProps) {
-  const tone = toneOf("#c99d76");
-  const hair = "#2a2026";
-  const cloth = "#383842";
-  const face = faceShape({ halfW: 35, cheek: 94, jw: 25, jy: 134, cw: 12, chin: 152 });
-  const mane =
-    "M76 148 Q64 94 80 64 Q96 38 124 38 Q156 40 166 70 Q172 100 164 148 L154 148 Q150 114 148 90 Q142 70 124 64 Q104 66 96 84 Q92 112 88 148 Z";
+export function JudgeC({ uid, detail, flip }: PersonProps) {
+  const tone = toneOf("#c69a74");
+  const hair = stepsOf("#2c222a");
+  const cloth = stepsOf("#3e3e4a");
   return (
     <g>
-      <JudgeBody uid={uid} robe={ROBES["judge-c"]} brooch="ring" tone={tone} detail={detail} />
-      <Neck uid={uid} tone={tone} x={105} w={30} top={138} bottom={168} />
-      <FaceBase uid={uid} face={face} tone={tone} detail={detail} earY={104} hideShade />
-      <Eye id={`${uid}-el`} cx={103} cy={98} side="l" w={14} h={7} iris="#b07a2a" detail={detail} bare />
-      <Brow x1={113} y1={85} x2={91} y2={84} t={3.4} arch={1.6} fill={hair} />
-      <Brow x1={127} y1={85} x2={149} y2={84} t={3.4} arch={1.6} fill={hair} />
-      <Nose cx={121} top={97} bottom={121} w={10} tone={tone} detail={detail} />
-      <Mouth cx={121} y={134} w={19} cm={0.6} tone={tone} detail={detail} />
-      <Shape d={mane} fill={hair} ink={4} />
-      <Shape d="M92 86 Q98 66 126 62 Q150 64 152 88 Q138 72 124 74 Q108 76 92 86 Z" fill={hair} ink={3} />
-      <Shape d="M96 44 Q80 58 78 96 Q80 124 84 146 Q82 100 94 70 Q100 54 112 44 Z" fill={lighten(hair, 0.28)} />
-      {detail ? <Line d="M102 52 Q110 46 124 46 M94 112 Q92 128 90 144 M156 112 Q158 128 160 144" w={1.4} colour="#4a4048" /> : null}
-      {/* the plain cloth patch and its strap */}
-      <path d="M92 92 L80 80" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-      <path d="M110 90 L152 80" stroke={INK} strokeWidth="7.4" strokeLinecap="round" />
-      <path d="M92 92 L80 80" stroke={cloth} strokeWidth="3.6" strokeLinecap="round" />
-      <path d="M110 90 L152 80" stroke={cloth} strokeWidth="4" strokeLinecap="round" />
-      <Shape d="M90 98 Q90 86 103 85 Q116 86 116 99 Q114 111 102 112 Q91 111 90 98 Z" fill={cloth} ink={3.2} />
-      <Shape d="M103 85 Q116 86 116 99 Q114 111 102 112 Q110 98 103 85 Z" fill={darken(cloth, 0.4)} />
-      <Shape d="M93 92 Q96 88 102 87 Q96 92 94 98 Z" fill={lighten(cloth, 0.3)} />
-      {detail ? <Line d="M95 100 L110 99 M96 105 L108 104" w={1.2} colour="#1a1a22" /> : null}
-      <JudgeShade uid={uid} paths={[face.d, mane]} faceRim={face.rim} eye={<LitEye id={`${uid}-er`} cx={138} cy={98} iris="#c98a2a" detail={detail} />} />
+      <Neck uid={uid} tone={tone} flip={flip} detail={detail} wide={0.9} />
+      <JudgeBody uid={uid} robe={ROBES["judge-c"]} brooch="ring" tone={tone} detail={detail} flip={flip} />
+      <Head
+        uid={uid}
+        flip={flip}
+        detail={detail}
+        tilt={JUDGE_TILT}
+        below={<Shape d="M82 60 C66 90 70 130 74 152 L98 158 L96 100 Z M150 60 C166 90 166 128 160 154 L142 156 L146 100 Z" fill={hair.s2} ink={3} />}
+        spec={{ tone, jaw: 0.45, chin: 1, age: 0.2, brow: { fill: hair.base, w: 3.4, angle: 1 }, iris: "#b8842e", lid: 0.35, nose: 0.98, cheek: 0.9, frown: 0.5, lips: 1.1, night: NIGHT, size: 0.97 }}
+        above={
+          <g>
+            {/* the plain cloth patch and its strap */}
+            <Line d="M84 76 L112 84 L153 72" w={6} />
+            <Line d="M84 76 L112 84 L153 72" w={3} colour={cloth.base} />
+            <Shape d="M93 84 Q106 79 118 87 Q119 104 107 109 Q94 106 93 84 Z" fill={cloth.base} ink={2.8} />
+            <Shape d="M110 83 Q118 86 118 90 Q118 104 107 109 Q113 98 110 83 Z" fill={cloth.s2} />
+            <Line d="M97 88 Q105 85 112 88" w={1.2} colour={cloth.hi} />
+            {/* straight chin-length hair, parted, hanging either side */}
+            <Locks
+              steps={hair}
+              detail={detail}
+              locks={[
+                [134, 42, 158, 56, 163, 104, 17],
+                [142, 58, 160, 100, 158, 154, 15],
+                [150, 84, 160, 122, 150, 156, 11],
+                [130, 40, 104, 20, 82, 56, 18],
+                [122, 46, 84, 48, 74, 104, 19],
+                [106, 52, 76, 84, 74, 152, 18],
+                [94, 72, 82, 108, 84, 158, 15],
+                [90, 94, 86, 128, 94, 156, 11],
+              ]}
+            />
+            {/* the crown covers the roots, with a parting */}
+            <Shape d="M138 60 Q126 50 112 62 Q98 74 92 98 Q88 74 78 92 L74 104 C70 62 86 30 120 28 C150 28 164 52 163 100 Q158 74 150 92 Q150 70 138 60 Z" fill={hair.base} ink={3} />
+            <Shape d="M130 32 Q100 36 88 66 Q84 78 84 88 Q80 58 98 42 Q112 32 130 32 Z" fill={hair.hi} opacity="0.55" />
+            <Shape d="M140 38 Q156 50 158 82 Q148 58 134 48 Z" fill={hair.s2} />
+            <Line d="M136 58 Q134 42 126 32 M118 56 Q110 58 98 80 M146 66 Q152 74 154 88" w={1.6} />
+          </g>
+        }
+      />
     </g>
   );
 }

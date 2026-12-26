@@ -1,6 +1,7 @@
 import { useId } from "react";
+import { Accused } from "@/components/accused";
 import { Figure } from "@/components/figure";
-import { Dock, INK, JudgesBench, RoomBackdrop } from "@/components/throne-room";
+import { Dock, JudgesBench, RoomBackdrop } from "@/components/throne-room";
 
 /**
  * The opening scene of the introduction (decisions 0013, 0014): the court of
@@ -8,7 +9,7 @@ import { Dock, INK, JudgesBench, RoomBackdrop } from "@/components/throne-room";
  * them, and in front, inside the railed dock, an accused person seen from
  * behind, kneeling with head bowed and wrists in chains. One shaft of light
  * falls on the accused. Original art, inked: the accused is no portrait of
- * anyone in the case.
+ * anyone in the case (see `accused.tsx`).
  *
  * Two compositions share the same parts. The narrow one (800 x 450) is for
  * boxes that are nearly square or tall, such as a phone. The wide one
@@ -21,54 +22,6 @@ const ALT =
   "The court before the hearing: three judges sit at a raised bench under a small empty stone throne. The accused kneels in the dock before them, seen from behind, head bowed, wrists in chains, in a ray of light.";
 
 const JUDGES = ["judge-a", "judge-b", "judge-c"] as const;
-
-const TUNIC = "#8f929d";
-const TUNIC_D = "#5d606c";
-const SKIN = "#c8a07c";
-const SKIN_D = "#8e6a50";
-const IRON = "#c9ccd6";
-
-/** The accused, seen from behind: kneeling, head bowed, wrists chained.
- *  Drawn around x = 400 with the knees at y = 450. */
-function Accused() {
-  const ink = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-  return (
-    <g {...ink}>
-      {/* folded legs and soles */}
-      <path d="M350 450 Q338 424 360 410 H440 Q462 424 450 450 Z" fill="#46454e" strokeWidth="4" />
-      <path d="M418 412 H440 Q462 424 450 450 H430 Q440 430 418 412 Z" fill="#2f2e36" stroke="none" />
-      <ellipse cx="379" cy="447" rx="13" ry="5" fill="#2a2830" strokeWidth="2.6" />
-      <ellipse cx="421" cy="447" rx="13" ry="5" fill="#2a2830" strokeWidth="2.6" />
-      {/* plain grey tunic, hard shadow on the right, rim light on the right edge */}
-      <path d="M352 420 Q342 392 358 377 Q400 364 442 377 Q458 392 448 420 Z" fill={TUNIC} strokeWidth="4.4" />
-      <path d="M412 372 Q440 376 442 377 Q458 392 448 420 H408 Q420 396 412 372 Z" fill={TUNIC_D} stroke="none" />
-      <path d="M366 380 Q352 392 358 418" fill="none" stroke="#b9bcc6" strokeWidth="3" />
-      <path d="M442 380 Q454 392 446 416" fill="none" stroke="#8fb4e8" strokeWidth="2" />
-      <path d="M400 374 V420 M380 384 Q374 402 376 420 M420 384 Q426 402 424 420" fill="none" strokeWidth="1.8" opacity="0.7" />
-      <path d="M351 410 Q400 418 449 410" fill="none" stroke="#3a3944" strokeWidth="5" />
-      {/* arms down, bound at the wrists behind the back */}
-      <path d="M361 386 Q348 406 367 414 M439 386 Q452 406 433 414" fill="none" stroke={INK} strokeWidth="15" />
-      <path d="M361 386 Q348 406 367 414 M439 386 Q452 406 433 414" fill="none" stroke={TUNIC} strokeWidth="9.4" />
-      <circle cx="376" cy="415" r="6.5" fill={SKIN} strokeWidth="2.6" />
-      <circle cx="424" cy="415" r="6.5" fill={SKIN_D} strokeWidth="2.6" />
-      <ellipse cx="376" cy="411" rx="8.4" ry="4.2" fill="none" strokeWidth="6" />
-      <ellipse cx="424" cy="411" rx="8.4" ry="4.2" fill="none" strokeWidth="6" />
-      <ellipse cx="376" cy="411" rx="8.4" ry="4.2" fill="none" stroke={IRON} strokeWidth="2.6" />
-      <ellipse cx="424" cy="411" rx="8.4" ry="4.2" fill="none" stroke={IRON} strokeWidth="2.6" />
-      <path d="M383 412 Q400 428 417 412" fill="none" strokeWidth="6" />
-      <path d="M383 412 Q400 428 417 412" fill="none" stroke={IRON} strokeWidth="2.4" strokeDasharray="4 3" />
-      {/* neck and bowed head, short plain hair, ears */}
-      <path d="M392 366 H408 V380 H392 Z" fill={SKIN} strokeWidth="3" />
-      <path d="M400 366 H408 V380 H400 Z" fill={SKIN_D} stroke="none" />
-      <ellipse cx="383" cy="361" rx="3.6" ry="5.6" fill={SKIN} strokeWidth="2.4" />
-      <ellipse cx="417" cy="361" rx="3.6" ry="5.6" fill={SKIN_D} strokeWidth="2.4" />
-      <path d="M382 358 Q380 336 400 335 Q420 336 418 358 Q418 368 411 370 Q400 362 389 370 Q382 368 382 358 Z" fill="#3a2e28" strokeWidth="4" />
-      <path d="M401 336 Q420 336 418 358 Q418 368 411 370 Q404 364 401 360 Z" fill="#241b17" stroke="none" />
-      <path d="M390 342 Q394 338 400 338 Q394 344 392 352 Z" fill="#6a5a50" stroke="none" />
-      <path d="M416 346 Q419 356 415 366" fill="none" stroke="#8fb4e8" strokeWidth="1.8" />
-    </g>
-  );
-}
 
 /**
  * The court itself: beam, bench with its judges, dock, the accused and the
@@ -157,7 +110,7 @@ export function OpeningScene() {
         focusable="false"
         overflow="visible"
       >
-        <rect x="-2000" width="5440" height="450" fill="#3f4a62" />
+        <rect x="-2000" width="5440" height="450" fill="#2f2b3a" />
         <g transform="translate(440 0)">
           <RoomBackdrop p={w} />
         </g>

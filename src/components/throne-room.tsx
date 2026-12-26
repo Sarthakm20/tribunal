@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Hatch } from "@/components/people/ink";
 
 /**
  * The court of law, drawn in code as inked comic art (decisions 0013, 0014).
@@ -15,17 +16,17 @@ import type { ReactNode } from "react";
 
 export const INK = "#120d0c";
 export const GOLD = "#e8c77a";
-const STONE_L = "#a3b0c4";
-const STONE = "#7f8ca5";
-const STONE_D = "#5a6580";
-const STONE_DD = "#3d4660";
+const STONE_L = "#a39fa6";
+const STONE = "#7c7787";
+const STONE_D = "#4f4a5e";
+const STONE_DD = "#2a2636";
 const MOON = "#bcd4ff";
 const RED = "#8a2026";
 const RED_D = "#52121a";
 const WOOD = "#6e4727";
 const WOOD_L = "#946539";
 const WOOD_D = "#3e2815";
-const FLOOR = "#4d586f";
+const FLOOR = "#3b3749";
 
 const SNOW: ReadonlyArray<readonly [number, number, number]> = [
   [352, 90, 1.6], [372, 150, 1.2], [384, 110, 2], [398, 190, 1.4], [412, 96, 1.2], [426, 168, 1.8],
@@ -37,7 +38,8 @@ function Pier({ cx }: { cx: number }) {
   return (
     <g>
       <path d={`M${cx - 18} 100 H${cx + 18} V296 H${cx - 18} Z`} fill={STONE_L} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
-      <path d={`M${cx + 6} 100 H${cx + 18} V296 H${cx + 6} Z`} fill={STONE_D} />
+      <path d={`M${cx + 3} 100 H${cx + 18} V296 H${cx + 3} Z`} fill={STONE_DD} />
+      <path d={`M${cx + 3} 112 H${cx + 18} M${cx + 3} 170 H${cx + 18}`} stroke={INK} strokeWidth="1.2" opacity="0.7" />
       <path d={`M${cx - 13} 104 H${cx - 8} V292 H${cx - 13} Z`} fill="#d3dcea" />
       <path d={`M${cx - 18} 150 H${cx + 18} M${cx - 18} 200 H${cx + 18} M${cx - 18} 250 H${cx + 18}`} stroke={INK} strokeWidth="1.6" opacity="0.6" />
       <path d={`M${cx - 26} 88 H${cx + 26} L${cx + 20} 104 H${cx - 20} Z`} fill={STONE} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
@@ -135,9 +137,31 @@ export function RoomBackdrop({
       <rect width="800" height="306" fill={STONE} />
       <path d="M0 0 H800 V306 H640 L560 120 H240 L160 306 H0 Z" fill={STONE_L} opacity="0.35" />
       <rect width="800" height="306" fill={`url(#${p}-blocks)`} />
+      {/* worn stone: damp darkening at the foot of the wall, cracks, chipped blocks */}
+      <path d="M0 236 Q70 220 150 238 Q230 226 300 244 L300 306 H0 Z M500 246 Q580 226 660 240 Q730 228 800 238 V306 H500 Z" fill={STONE_DD} opacity="0.5" />
+      <g stroke={INK} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.7">
+        <path d="M48 118 L58 138 L50 152 L62 170 M58 138 L72 142" />
+        <path d="M738 150 L726 170 L736 186 L724 206 M726 170 L712 176" />
+        <path d="M196 214 L206 226 L200 240 M580 130 L592 146 L586 160" />
+      </g>
+      <g fill={STONE_DD} opacity="0.7">
+        <path d="M120 176 L136 172 L140 184 L124 188 Z M652 214 L668 210 L672 224 L656 226 Z M230 140 L244 138 L246 148 L232 150 Z" />
+      </g>
+      <g fill={STONE_L} opacity="0.5">
+        <path d="M126 174 L134 173 L131 178 Z M659 212 L666 211 L663 217 Z" />
+      </g>
       {/* the vault, in shadow, with its ribs */}
       <path d="M0 0 H800 V100 H0 Z" fill={STONE_D} />
+      <path d="M0 0 H800 V100 H700 Q640 56 560 40 H240 Q160 56 100 100 H0 Z" fill={STONE_DD} />
       <rect y="0" width="800" height="100" fill={`url(#${p}-blocks)`} opacity="0.7" />
+      {/* the vault is a spot black at its crown, feathered into the stone below with ink hatching */}
+      <path d="M0 0 H800 V22 Q400 52 0 22 Z" fill="#0a0810" />
+      {[60, 150, 250, 340, 460, 550, 650, 740].map((x, i) => (
+        <Hatch key={x} x={x} y={40 + (i % 3) * 6} ax={4} ay={0} dx={0.2} dy={1} n={7} len={26 + (i % 2) * 10} w={1.5} colour={INK} opacity={0.8} />
+      ))}
+      {[30, 200, 300, 500, 600, 770].map((x) => (
+        <Hatch key={x} x={x} y={62} ax={3.6} ay={0.4} dx={-0.4} dy={1} n={6} len={22} w={1.3} colour={INK} opacity={0.7} />
+      ))}
       <g fill="none" strokeLinecap="round">
         {[
           "M110 100 Q120 24 400 4",

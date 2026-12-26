@@ -1,95 +1,120 @@
-import { Brow, Clip, Eye, FaceBase, Hand, INK, Line, Mouth, Neck, Nose, Shape, Sleeve, faceShape, r2, toneOf, type PersonProps } from "./parts";
-import { Torso } from "./torso";
+import { Body, bodyPath } from "./body";
+import { Head, Neck } from "./head";
+import { Clip, Folds, GripHand, INK, Limb, Line, Locks, Shape, r2, stepsOf, toneOf, type PersonProps } from "./ink";
 import { darken, lighten } from "../colour";
 import { ROBES } from "./robes";
 
 /**
  * The Shield (defence): a broad woman of about forty-five. Light brown skin,
  * cropped grey-streaked auburn hair, a healed cut through one eyebrow and a
- * square jaw. A teal quilted coat with a leather shoulder guard; a round
- * teal and brass shield.
+ * square jaw. A teal quilted coat with a leather shoulder guard; a round teal
+ * and brass shield. Faces right.
  */
-export function Shield({ uid, detail }: PersonProps) {
-  const tone = toneOf("#c78f66");
-  const teal = ROBES["jon-snow"];
-  const brass = "#cfa54a";
-  const leather = "#7c4d2c";
-  const hair = "#8e3d1f";
-  const grey = "#bdb6ae";
-  const face = faceShape({ halfW: 40, cheek: 92, jw: 35, jy: 128, cw: 19, chin: 150 });
-  const body = "M8 296 L16 214 Q24 178 70 168 L102 162 L138 162 L170 168 Q216 178 224 214 L232 296 Z";
-  const quilt = `${uid}-quilt`;
-  const sc = { cx: 82, cy: 236, r: 44 };
+export function Shield({ uid, detail, flip }: PersonProps) {
+  const tone = toneOf("#c28a62");
+  const teal = stepsOf(ROBES["jon-snow"]);
+  const leather = stepsOf("#7c4d2c");
+  const brass = stepsOf("#cfa54a");
+  const hair = stepsOf("#8e3d1f");
+  const grey = stepsOf("#bdb6ae");
+  const body = bodyPath({ shL: 30, shR: 208, shY: 178, neckL: 92, neckR: 142, neckY: 152, wl: 36, wr: 214 });
+  const sc = { x: 70, y: 238, r: 44 };
+  const rot = (a: number, r: number) => [r2(sc.x + Math.cos(a) * r), r2(sc.y + Math.sin(a) * r)];
   return (
     <g>
-      <Torso uid={uid} d={body} base={teal} rimD="M150 168 Q206 176 220 216 L228 290" shadeFill={darken(teal, 0.4)} lightFill={lighten(teal, 0.18)}>
-        <Clip id={quilt} d={body} />
-        <g stroke={darken(teal, 0.55)} strokeWidth="2" fill="none">
+      <Neck uid={uid} tone={tone} flip={flip} detail={detail} wide={1.08} />
+      <Body uid={uid} d={body} steps={teal} flip={flip} detail={detail}>
+        <g fill="none" stroke={darken(teal.base, 0.55)} strokeWidth="1.8">
           {[-120, -80, -40, 0, 40, 80, 120, 160, 200].map((k) => (
-            <path key={k} d={`M${k} 150 L${k + 160} 310 M${k + 240} 150 L${k + 80} 310`} />
+            <path key={k} d={`M${k} 170 L${k + 150} 310 M${k + 240} 170 L${k + 90} 310`} />
           ))}
         </g>
-        <path d="M0 262 H240" stroke={INK} strokeWidth="3" />
-      </Torso>
-      {/* quilted standing collar and strong neck */}
-      <Neck uid={uid} tone={tone} x={99} w={42} top={134} bottom={164} />
-      <Shape d="M88 166 L96 142 Q120 160 144 142 L152 166 Q120 182 88 166 Z" fill={darken(teal, 0.25)} ink={3.4} />
-      <Line d="M104 150 L100 172 M120 156 V178 M136 150 L140 172" w={1.8} colour="#00000066" />
-      {/* leather shoulder guard on the lit side */}
-      <Shape d="M14 220 Q16 180 62 168 L92 178 Q72 202 66 228 Q40 224 14 220 Z" fill={leather} ink={4} />
-      <Shape d="M14 220 Q16 180 62 168 L72 172 Q40 186 34 222 Z" fill={lighten(leather, 0.28)} />
-      <Line d="M28 214 Q32 190 60 176 M44 220 Q48 200 78 184" w={1.6} colour="#2a160a" />
-      <g fill={brass} stroke={INK} strokeWidth="1.4">
-        <circle cx="38" cy="200" r="3" />
-        <circle cx="56" cy="186" r="3" />
-        <circle cx="72" cy="196" r="3" />
-      </g>
-
-      {/* head: cropped hair, ears showing */}
-      <FaceBase uid={uid} face={face} tone={tone} detail={detail} earY={102} />
-      <Shape d="M79 100 Q68 58 98 42 Q120 34 142 42 Q172 58 161 100 Q158 80 150 74 Q140 62 120 62 Q100 62 90 74 Q82 80 79 100 Z" fill={hair} ink={4} />
-      <Shape d="M120 36 Q150 38 164 62 Q170 84 161 100 Q158 80 150 74 Q140 62 120 62 Z" fill={darken(hair, 0.35)} />
-      <Shape d="M98 42 Q82 52 76 76 Q82 88 80 98 Q90 70 112 46 Z" fill={lighten(hair, 0.22)} />
-      <Shape d="M104 38 Q90 50 88 72 Q96 56 118 42 Z" fill={grey} />
-      <Shape d="M136 38 Q152 46 158 66 Q148 52 128 42 Z" fill={darken(grey, 0.3)} />
-      {detail ? <Line d="M100 58 Q112 52 126 54 M112 66 Q126 60 140 64 M94 70 Q98 62 104 60" w={1.6} /> : null}
-
-      <Eye id={`${uid}-el`} cx={101} cy={97} side="l" w={15} h={7.6} lift={0.6} iris="#5a3a1c" detail={detail} />
-      <Eye id={`${uid}-er`} cx={140} cy={97} side="r" w={15} h={7.6} lift={0.6} iris="#5a3a1c" detail={detail} />
-      <Brow x1={113} y1={85} x2={89} y2={83} t={4.4} arch={0.6} fill={darken(hair, 0.15)} />
-      <Brow x1={128} y1={85} x2={152} y2={83} t={4.4} arch={0.6} fill={darken(hair, 0.3)} />
-      {/* the healed cut through the left brow */}
-      <path d="M98 74 L106 96" stroke={lighten(tone.skin, 0.5)} strokeWidth="3" strokeLinecap="round" />
-      <path d="M96.6 74.6 L104.6 96.6" stroke={INK} strokeWidth="1.2" strokeLinecap="round" opacity="0.75" />
-      {detail ? <Line d="M95 80 L100 79 M97 87 L102 86" w={1.3} colour="#5a2a1c" /> : null}
-      <Nose cx={121} top={98} bottom={117} w={12} tone={tone} detail={detail} />
-      <Mouth cx={121} y={131} w={24} cm={1.4} tone={tone} detail={detail} />
-      {detail ? <Line d="M99 118 Q96 128 100 136 M142 118 Q146 128 142 136" w={1.4} colour="#00000044" /> : null}
-
-      {/* right arm and hand on the rim, then the shield in front */}
-      <Sleeve d="M176 196 Q208 246 136 240" colour={teal} shade={darken(teal, 0.4)} light={lighten(teal, 0.22)} />
-      <g>
-        <circle cx={sc.cx} cy={sc.cy} r={sc.r} fill={brass} stroke={INK} strokeWidth="4.4" />
-        <Clip id={`${uid}-shd`} d={`M${sc.cx - 36} ${sc.cy} a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z`} />
-        <circle cx={sc.cx} cy={sc.cy} r="36" fill="#3d8993" stroke={INK} strokeWidth="2.4" />
-        <g clipPath={`url(#${uid}-shd)`}>
-          <path d={`M${sc.cx + 8} ${sc.cy - 40} Q${sc.cx + 24} ${sc.cy} ${sc.cx + 6} ${sc.cy + 40} L${sc.cx + 50} ${sc.cy + 40} L${sc.cx + 50} ${sc.cy - 40} Z`} fill="#245a63" />
-          <path d={`M${sc.cx - 30} ${sc.cy - 22} Q${sc.cx - 20} ${sc.cy - 34} ${sc.cx - 4} ${sc.cy - 36} Q${sc.cx - 22} ${sc.cy - 20} ${sc.cx - 28} ${sc.cy} Z`} fill="#7ec0c4" />
-          <path d={`M${sc.cx - 40} ${sc.cy} H${sc.cx + 40} M${sc.cx} ${sc.cy - 40} V${sc.cy + 40}`} stroke={brass} strokeWidth="5" />
-          <path d={`M${sc.cx - 40} ${sc.cy} H${sc.cx + 40} M${sc.cx} ${sc.cy - 40} V${sc.cy + 40}`} stroke={INK} strokeWidth="1.4" />
+        <g fill="none" stroke={teal.hi} strokeWidth="1" opacity="0.5">
+          {[-118, -78, -38, 2, 42, 82, 122, 162, 202].map((k) => (
+            <path key={k} d={`M${k} 170 L${k + 150} 310`} />
+          ))}
         </g>
-        <circle cx={sc.cx} cy={sc.cy} r="10" fill={lighten(brass, 0.15)} stroke={INK} strokeWidth="2.6" />
-        <path d={`M${sc.cx - 6} ${sc.cy - 3} Q${sc.cx - 3} ${sc.cy - 7} ${sc.cx + 2} ${sc.cy - 6}`} stroke={lighten(brass, 0.6)} strokeWidth="2" fill="none" strokeLinecap="round" />
-        {detail ? (
-          <g fill={INK}>
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-              const a = (i / 8) * Math.PI * 2;
-              return <circle key={i} cx={r2(sc.cx + Math.cos(a) * 40)} cy={r2(sc.cy + Math.sin(a) * 40)} r="1.4" />;
-            })}
+        <Folds marks={[[100, 250, 130, 272, 2.2], [140, 246, 170, 270, 2], [150, 214, 176, 242, 1.8]]} colour={teal.s2} opacity={0.75} />
+      </Body>
+
+      {/* the quilted standing collar */}
+      <Shape d="M84 170 L92 142 Q116 166 146 144 L156 172 Q118 186 84 170 Z" fill={teal.s1} ink={3} />
+      <Shape d="M84 170 L92 142 Q102 158 112 172 Q96 176 84 170 Z" fill={teal.base} />
+      <Line d="M104 152 L100 176 M120 160 V182 M136 154 L140 178" w={1.6} colour={teal.s2} />
+
+      <Head
+        uid={uid}
+        flip={flip}
+        detail={detail}
+        tilt={2}
+        spec={{ tone, jaw: 0.75, chin: -1, age: 0.5, brow: { fill: darken(hair.base, 0.35), w: 3, lift: 0.6, angle: 0.8 }, iris: "#6b4522", lid: 0.4, nose: 1.05, cheek: 0.7, frown: 0.5, lips: 1.9, lashes: true, size: 1 }}
+        above={
+          <g>
+            {/* cropped hair, swept back from a side parting */}
+            <Shape d="M84 92 L78 84 C72 58 84 30 118 26 C148 26 162 46 157 86 L152 80 Q151 66 142 60 Q118 58 104 66 Q92 74 89 88 Z" fill={hair.s2} ink={3} />
+            <Locks
+              steps={hair}
+              detail={detail}
+              locks={[
+                [138, 62, 160, 60, 156, 92, 13],
+                [98, 72, 82, 78, 82, 104, 13],
+                [106, 68, 80, 66, 74, 90, 14],
+                [114, 65, 84, 48, 70, 72, 15],
+                [122, 63, 94, 34, 76, 52, 16],
+                [130, 62, 112, 24, 88, 34, 16],
+                [138, 62, 134, 24, 108, 20, 15],
+                [140, 62, 156, 32, 134, 20, 14],
+                [142, 64, 166, 46, 156, 34, 11],
+              ]}
+            />
+            <Locks steps={grey} detail={detail} locks={[[118, 64, 92, 42, 74, 62, 6], [134, 62, 124, 26, 98, 26, 6]]} />
+            {/* the healed cut through the near brow */}
+            <path d="M103 74 L108 90 L106.4 90.4 Z M107 100 L110 109 L108 108 Z" fill={lighten(tone.skin, 0.55)} stroke={INK} strokeWidth="0.8" strokeLinejoin="round" />
           </g>
-        ) : null}
+        }
+      />
+
+      {/* leather shoulder guard on the near shoulder */}
+      <Shape d="M32 218 Q30 182 66 172 L98 180 Q76 202 72 230 Q52 230 32 218 Z" fill={leather.base} ink={3.6} />
+      <Shape d="M32 218 Q30 182 66 172 L78 176 Q48 190 42 222 Z" fill={leather.hi} opacity="0.8" />
+      <Shape d="M98 180 Q76 202 72 230 L62 229 Q66 200 84 178 Z" fill={leather.s1} />
+      <Line d="M44 214 Q46 192 68 180 M56 220 Q58 202 82 188" w={1.4} colour={leather.s2} />
+      <g fill={brass.base} stroke={INK} strokeWidth="1.3">
+        <circle cx="46" cy="204" r="2.8" />
+        <circle cx="62" cy="190" r="2.8" />
+        <circle cx="78" cy="198" r="2.8" />
       </g>
-      <Hand x={132} y={236} tone={tone} detail={detail} rot={-30} />
+
+      {/* the far arm and its hand on the shield's right rim */}
+      <Limb pts={[[192, 198, 30], [204, 246, 26], [130, 242, 18]]} steps={{ base: teal.s1, s1: teal.s2, s2: teal.s2, hi: teal.base }} flip={flip} detail={detail} />
+      <Limb pts={[[56, 200, 36], [40, 250, 30]]} steps={teal} flip={flip} detail={detail} folds={false} />
+
+      {/* the round shield */}
+      <g>
+        <circle cx={sc.x} cy={sc.y} r={sc.r} fill={brass.base} stroke={INK} strokeWidth="4" />
+        <Clip id={`${uid}-shd`} d={`M${sc.x - 36} ${sc.y} a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z`} />
+        <circle cx={sc.x} cy={sc.y} r="36" fill="#3d8993" stroke={INK} strokeWidth="2.4" />
+        <g clipPath={`url(#${uid}-shd)`}>
+          <path d={`M${sc.x + 4} ${sc.y - 40} Q${sc.x + 22} ${sc.y} ${sc.x + 2} ${sc.y + 40} L${sc.x + 50} ${sc.y + 40} L${sc.x + 50} ${sc.y - 40} Z`} fill="#1f4f58" />
+          <path d={`M${sc.x - 30} ${sc.y - 22} Q${sc.x - 20} ${sc.y - 34} ${sc.x - 4} ${sc.y - 36} Q${sc.x - 22} ${sc.y - 20} ${sc.x - 28} ${sc.y} Z`} fill="#8ac6c9" />
+          <path d={`M${sc.x - 40} ${sc.y} H${sc.x + 40} M${sc.x} ${sc.y - 40} V${sc.y + 40}`} stroke={brass.base} strokeWidth="5.4" />
+          <path d={`M${sc.x - 40} ${sc.y} H${sc.x + 40} M${sc.x} ${sc.y - 40} V${sc.y + 40}`} stroke={INK} strokeWidth="1.4" />
+          <path d={`M${sc.x - 36} ${sc.y + 14} L${sc.x - 10} ${sc.y + 38} M${sc.x - 28} ${sc.y + 8} L${sc.x - 6} ${sc.y + 30}`} stroke={INK} strokeWidth="1.6" opacity="0.4" />
+          {detail ? <path d={`M${sc.x - 34} ${sc.y - 12} L${sc.x - 26} ${sc.y - 30} M${sc.x - 30} ${sc.y - 8} L${sc.x - 20} ${sc.y - 28}`} stroke={INK} strokeWidth="1.4" opacity="0.4" /> : null}
+        </g>
+        <path d={`M${sc.x + 38} ${sc.y - 6} A38 38 0 0 1 ${sc.x + 8} ${sc.y + 38}`} stroke={brass.s1} strokeWidth="5" fill="none" />
+        <circle cx={sc.x} cy={sc.y} r="10.5" fill={brass.hi} stroke={INK} strokeWidth="2.6" />
+        <path d={`M${sc.x - 6} ${sc.y - 3} Q${sc.x - 3} ${sc.y - 7} ${sc.x + 2} ${sc.y - 6}`} stroke="#fff6d8" strokeWidth="2" fill="none" strokeLinecap="round" />
+        {detail
+          ? [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+              const [cx, cy] = rot((i / 8) * Math.PI * 2, 40);
+              return <circle key={i} cx={cx} cy={cy} r="1.4" fill={INK} />;
+            })
+          : null}
+        {/* dents and scrapes on the face of the shield */}
+        {detail ? <Line d={`M${sc.x - 20} ${sc.y + 22} l9 -5 M${sc.x + 12} ${sc.y - 24} l7 6`} w={1.4} colour="#d8e6e8" opacity={0.7} /> : null}
+      </g>
+      <GripHand x={118} y={232} tone={tone} detail={detail} rot={0} s={1} flip={flip} />
     </g>
   );
 }

@@ -1,14 +1,16 @@
-import { Eye, INK, Line, Rim, Shape, Sleeve, r2, type Tone } from "./parts";
-import { Torso } from "./torso";
-import { darken, lighten, mix } from "../colour";
+import { Body, bodyPath } from "./body";
+import { Folds, INK, Limb, Line, Shade, Shape, Taper, r2, stepsOf, type Steps, type Tone } from "./ink";
+import { darken, lighten } from "../colour";
 
 /**
  * What the three judges share: one robe cut, one pose (hands folded), one
  * scale, one finish. Only the robe colour, the brooch and the person differ.
+ * Drawn facing right and mirrored by `Figure`; the right half of the screen is
+ * in cold shadow.
  */
 
 const GOLD = "#e0b858";
-const BODY = "M30 296 L36 210 Q42 176 80 168 L106 162 L134 162 L160 168 Q198 176 204 210 L210 296 Z";
+export const JUDGE_TILT = 6;
 
 export type Brooch = "plumb" | "balance" | "ring";
 
@@ -46,81 +48,66 @@ export function JudgeBody({
   brooch,
   tone,
   detail,
+  flip,
+  women = false,
 }: {
   uid: string;
   robe: string;
   brooch: Brooch;
   tone: Tone;
   detail: boolean;
+  flip: boolean;
+  women?: boolean;
 }) {
-  const dark = darken(robe, 0.42);
+  const steps: Steps = stepsOf(robe);
+  const dark = darken(robe, 0.5);
+  const body = bodyPath(women ? { shL: 44, shR: 200, shY: 180, neckL: 100, neckR: 136, neckY: 152, wl: 50, wr: 204 } : { shL: 32, shR: 208, shY: 180, neckL: 96, neckR: 140, neckY: 152, wl: 38, wr: 212 });
   return (
     <g>
-      <Torso uid={uid} d={BODY} base={robe} rimD="M150 168 Q196 176 202 212 L208 290" shadeFill={darken(robe, 0.5)} lightFill={lighten(robe, 0.2)}>
+      <Body uid={uid} d={body} steps={steps} flip={flip} detail={detail}
+        shaded={detail ? <Folds marks={[[154, 214, 160, 270, 2.4], [168, 226, 172, 282, 2.2]]} colour={steps.s2} /> : null}
+      >
         {/* the open front, edged in gold */}
-        <path d="M104 162 L112 296 L128 296 L136 162 Q120 178 104 162 Z" fill={dark} />
-        <path d="M104 162 L112 296 M136 162 L128 296" stroke={GOLD} strokeWidth="5" />
-        <path d="M104 162 L112 296 M136 162 L128 296" stroke={INK} strokeWidth="1.5" opacity="0.8" />
-        {detail ? <Line d="M58 232 Q54 266 50 296 M182 232 Q186 266 190 296" w={1.8} colour="#00000055" /> : null}
-      </Torso>
+        <path d="M100 160 L110 300 L132 300 L140 164 Q120 182 100 160 Z" fill={dark} />
+        <path d="M100 160 L110 300 M140 164 L132 300" stroke={GOLD} strokeWidth="4.6" />
+        <path d="M100 160 L110 300 M140 164 L132 300" stroke={INK} strokeWidth="1.3" opacity="0.8" />
+        {detail ? <Folds marks={[[60, 236, 54, 290, 2.2], [74, 244, 70, 296, 1.8], [188, 236, 192, 290, 2]]} colour={steps.s2} opacity={0.8} /> : null}
+      </Body>
       {/* the same stand collar on all three */}
-      <Shape d="M80 170 L88 140 L112 168 Z" fill={dark} ink={3.4} />
-      <Shape d="M160 170 L152 140 L128 168 Z" fill={darken(robe, 0.55)} ink={3.4} />
-      <Line d="M84 166 L90 146 M156 166 L150 146" w={2.4} colour={GOLD} />
+      <Shape d="M82 172 L90 142 L112 168 Z" fill={darken(robe, 0.32)} ink={3} />
+      <Shape d="M156 174 L148 142 L126 168 Z" fill={darken(robe, 0.55)} ink={3} />
+      <Line d="M86 168 L92 148 M152 168 L146 148" w={2.2} colour={GOLD} />
       {/* the brooch */}
       <circle cx="120" cy="214" r="13" fill={GOLD} stroke={INK} strokeWidth="2.8" />
-      <path d="M120 201 A13 13 0 0 1 120 227 Q128 214 120 201 Z" fill={darken(GOLD, 0.3)} />
-      <path d="M109 208 Q112 203 118 202" stroke={lighten(GOLD, 0.6)} strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M120 201 A13 13 0 0 1 120 227 Q128 214 120 201 Z" fill={darken(GOLD, 0.34)} />
+      <path d="M109 208 Q112 203 118 202" stroke={lighten(GOLD, 0.7)} strokeWidth="2" fill="none" strokeLinecap="round" />
       <BroochGlyph kind={brooch} />
       {/* sleeves and folded hands, drawn last */}
-      <Sleeve d="M60 198 Q40 264 108 268" w={34} colour={robe} shade={darken(robe, 0.5)} light={lighten(robe, 0.22)} />
-      <Sleeve d="M180 198 Q200 264 132 268" w={34} colour={robe} shade={darken(robe, 0.5)} light={lighten(robe, 0.22)} />
-      <path d="M96 262 Q94 248 110 248 L130 248 Q146 248 144 262 Q142 276 120 276 Q98 276 96 262 Z" fill={tone.skin} stroke={INK} strokeWidth="2.8" strokeLinejoin="round" />
-      <path d="M126 250 Q144 250 143 262 Q140 274 124 276 Q134 262 126 250 Z" fill={tone.shade} />
-      <Line d="M100 258 Q112 254 124 258 M104 266 Q116 262 130 266" w={1.5} />
-      {detail ? <Line d="M108 250 V258 M116 249 V256 M124 249 V256 M132 250 V257" w={1.3} /> : null}
+      <Limb pts={[[60, 198, 36], [46, 250, 32], [100, 264, 24]]} steps={steps} flip={flip} detail={detail} />
+      <Limb pts={[[184, 198, 34], [196, 250, 30], [142, 264, 22]]} steps={{ base: steps.s1, s1: steps.s2, s2: steps.s2, hi: steps.base }} flip={flip} detail={false} />
+      <FoldedHands tone={tone} detail={detail} flip={flip} />
     </g>
   );
 }
 
-/**
- * The mystery: the right half of the head is in a hard ink shadow, only the
- * eye catches light. `paths` are the head, hair and beard outlines to cover.
- */
-export function JudgeShade({
-  uid,
-  paths,
-  eye,
-  faceRim,
-}: {
-  uid: string;
-  paths: string[];
-  eye: React.ReactNode;
-  faceRim: string;
-}) {
-  const clip = `${uid}-mystery`;
-  const night = mix("#1a1220", "#000000", 0.2);
+/** Two hands clasped, each finger separate, the knuckles of the near hand lit. */
+function FoldedHands({ tone, detail, flip }: { tone: Tone; detail: boolean; flip: boolean }) {
   return (
-    <g>
-      <clipPath id={clip}>
-        {paths.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </clipPath>
-      <g clipPath={`url(#${clip})`}>
-        <path d="M120 20 L121.5 88 L117 104 L121 124 L118 142 L122 190 L260 190 L260 20 Z" fill={night} fillOpacity="0.9" />
-      </g>
-      <Rim d={faceRim} clip={`${uid}-face`} dx={-3} w={2.2} />
-      {eye}
-    </g>
-  );
-}
-
-/** The right eye, drawn over the shadow so it alone catches the light. */
-export function LitEye({ id, cx, cy, iris, detail, w = 14, h = 7, lid = 0 }: { id: string; cx: number; cy: number; iris: string; detail: boolean; w?: number; h?: number; lid?: number }) {
-  return (
-    <g>
-      <Eye id={id} cx={cx} cy={cy} side="r" w={w} h={h} lift={0.8} iris={iris} detail={detail} sclera="#fbf3df" lid={lid} lidFill="#1a1220" look={0.2} />
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M92 266 Q90 246 108 244 L136 246 Q154 248 152 266 Q148 282 122 282 Q96 282 92 266 Z" fill={tone.skin} stroke={INK} strokeWidth="2.6" />
+      <Shade flip={flip}>
+        <path d="M126 246 Q152 246 151 266 Q148 280 128 282 Q140 264 126 246 Z" fill={tone.s1} />
+      </Shade>
+      {/* four fingers of the near hand lying across the other */}
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <path d={`M${r2(98 + i * 10)} 252 Q${r2(104 + i * 10)} 262 ${r2(100 + i * 11)} 276`} fill="none" stroke={INK} strokeWidth="1.5" />
+          <circle cx={r2(100 + i * 10.6)} cy={r2(250 + (i === 1 || i === 2 ? -1 : 0))} r="2.2" fill={tone.hi} stroke={INK} strokeWidth="0.9" />
+        </g>
+      ))}
+      {detail ? <Taper a={[96, 260]} b={[148, 262]} w={1.4} bend={-4} colour={tone.s2} /> : null}
+      <path d="M94 268 Q108 276 124 276" fill="none" stroke={INK} strokeWidth="1.5" />
+      <path d="M96 258 Q88 258 88 266 Q90 274 100 272" fill={tone.skin} stroke={INK} strokeWidth="2" />
     </g>
   );
 }
