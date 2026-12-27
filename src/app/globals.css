@@ -1348,3 +1348,395 @@ body { background: #10151d; }
     transition: none;
   }
 }
+
+/* ---------- The Judgment Day cover, played as a short film ---------- */
+
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #07090d;
+}
+
+.film-slide {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  will-change: opacity, transform;
+}
+
+.film-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* One 24 s loop: the throne room (always underneath), the court fades in
+   over it, the four advocates fade in over that, then they fade out and the
+   throne room is back at the start of its push in. */
+.film-throne { animation: film-throne 24s linear infinite; }
+.film-court { opacity: 0; animation: film-court 24s linear infinite; }
+.film-cast { opacity: 0; animation: film-cast 24s linear infinite; }
+
+@keyframes film-throne {
+  0% { transform: scale(1.02) translateY(0); }
+  42% { transform: scale(1.16) translateY(1.5%); }
+  45%, 100% { transform: scale(1.02) translateY(0); }
+}
+
+@keyframes film-court {
+  0%, 36% { opacity: 0; transform: scale(1.14); }
+  42% { opacity: 1; }
+  72% { opacity: 1; transform: scale(1.02); }
+  73%, 100% { opacity: 0; transform: scale(1.02); }
+}
+
+@keyframes film-cast {
+  0%, 67% { opacity: 0; transform: scale(1.08); }
+  72% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* Firelight: a breathing glow and embers rising from each torch. */
+.film-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: film-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes film-glow {
+  from { opacity: 0.65; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+.film-ember {
+  opacity: 0;
+  animation: film-ember 5.5s ease-out infinite;
+}
+
+@keyframes film-ember {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -170px); }
+}
+
+/* The four advocates, over a dark wash of the throne room. */
+.film-cast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 5%;
+}
+
+.film-cast::before {
+  content: "";
+  position: absolute;
+  inset: -2rem;
+  background: url("/art/throne-room.webp") center / cover no-repeat;
+  filter: blur(14px) brightness(0.35);
+}
+
+.film-cast-row {
+  position: relative;
+  display: flex;
+  gap: clamp(0.4rem, 1.5vw, 1.4rem);
+  width: min(92%, 64rem);
+  justify-content: center;
+}
+
+.film-cast-face {
+  flex: 1 1 0;
+  max-width: 15rem;
+  max-height: 55dvh;
+  aspect-ratio: 3 / 4;
+  background: var(--art) center top / cover no-repeat;
+  border: 3px solid #aa8557;
+  border-radius: 45% 45% 0.2rem 0.2rem;
+  box-shadow: 0 0 1.4rem #05060a;
+}
+
+.film-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(4, 5, 9, 0.7) 100%);
+}
+
+/* The sound button, top right of the cover. */
+.sound-toggle {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+  padding: 0.35rem 0.8rem;
+  font-weight: 600;
+  color: var(--foreground);
+  background: rgba(16, 21, 29, 0.78);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+.sound-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- The run, one page at a time ---------- */
+
+.story {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 0;
+}
+
+@media (min-width: 640px) {
+  .story { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+.story-enter {
+  animation: story-in 0.55s ease-out both;
+}
+
+@keyframes story-in {
+  from { opacity: 0; transform: translateX(1.5rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Seven small portraits: the current page is ringed in gold, the ones still
+   working are faded and breathe. */
+.story-chips {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.story-chip {
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--art) center top / cover no-repeat;
+  transition: opacity 0.4s;
+}
+
+.story-chip.is-waiting {
+  opacity: 0.35;
+  animation: chip-breathe 1.6s ease-in-out infinite alternate;
+}
+
+.story-chip.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--ink);
+  opacity: 1;
+}
+
+@keyframes chip-breathe {
+  from { opacity: 0.25; }
+  to { opacity: 0.55; }
+}
+
+/* The opinion's art panel: the same layers as the introduction's panels. */
+.story-hero {
+  position: relative;
+  height: clamp(14rem, 40dvh, 24rem);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #141923;
+  border: 4px solid var(--ink);
+  border-radius: 0.2rem;
+  box-shadow:
+    inset 0 0 0 2px #677084,
+    6px 6px 0 var(--ink);
+}
+
+.story-hero-text {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 1.2rem;
+  z-index: 2;
+  max-width: 62%;
+  text-shadow: 0 2px 6px #05060a, 0 0 2px #05060a;
+}
+
+@container (max-aspect-ratio: 5/4) {
+  .story-hero-text { max-width: none; right: 1.2rem; }
+}
+
+.story-kicker {
+  font: 700 0.78rem/1.3 var(--font-alegreya), Georgia, serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.story-name {
+  margin-top: 0.2rem;
+  font-family: var(--font-alegreya), Georgia, serif;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.story-name:focus { outline: none; }
+
+.story-sub {
+  margin-top: 0.3rem;
+  color: #d4d9e3;
+}
+
+.story-body {
+  font-size: 1.05rem;
+}
+
+.story-notice {
+  min-height: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+/* Back and Next stay at the foot of the screen, so the reader never has to
+   look for them. */
+.story-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.5rem -1rem 0;
+  padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+  background: rgba(16, 21, 29, 0.94);
+  border-top: 3px solid var(--ink);
+  box-shadow: inset 0 2px 0 #677084;
+}
+
+.story-nav-count {
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.story-next:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.waiting-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: chip-breathe 0.8s ease-in-out infinite alternate;
+}
+
+/* The first page: the throne room, and the four advocates at work. */
+.story-banner {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.5rem, 9dvh, 5rem) 1.4rem 1.4rem;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 18, 0.15), rgba(10, 12, 18, 0.88) 78%),
+    var(--art) center 30% / cover no-repeat;
+  border: 4px solid var(--ink);
+  border-radius: 0.2rem;
+  box-shadow:
+    inset 0 0 0 2px #677084,
+    6px 6px 0 var(--ink);
+}
+
+.story-banner-title {
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 2px 6px #05060a;
+}
+
+.story-banner-title:focus { outline: none; }
+
+.story-banner-text {
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  color: #d4d9e3;
+  text-shadow: 0 1px 4px #05060a;
+}
+
+.prep-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 639px) {
+  .prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.prep-card {
+  text-align: center;
+}
+
+.prep-arch {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  background: var(--art) center top / cover no-repeat;
+  border: 3px solid var(--ink);
+  border-radius: 45% 45% 0.2rem 0.2rem;
+  box-shadow:
+    inset 0 0 0 2px #677084,
+    4px 4px 0 var(--ink);
+}
+
+/* While an advocate writes, a gold rim breathes round the arch. */
+.prep-arch.is-working::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--accent);
+  border-radius: inherit;
+  animation: chip-breathe 1.1s ease-in-out infinite alternate;
+}
+
+.prep-judges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.prep-judge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.prep-judge-art {
+  flex: none;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--art) center top / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-throne,
+  .film-court,
+  .film-cast,
+  .film-glow,
+  .film-ember,
+  .story-enter,
+  .story-chip.is-waiting,
+  .waiting-dot,
+  .prep-arch.is-working::after {
+    animation: none;
+  }
+}

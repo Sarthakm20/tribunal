@@ -113,49 +113,67 @@ function Advocate({
   );
 }
 
-function Argument({ output }: { output: AdvocateOutput }) {
+/** One argument. `expanded` shows every part at once, for its own page. */
+export function Argument({
+  output,
+  expanded = false,
+}: {
+  output: AdvocateOutput;
+  expanded?: boolean;
+}) {
+  const body = <ArgumentBody output={output} />;
   return (
     <div>
       <p className="whitespace-pre-wrap wrap-anywhere">
         <span className="font-semibold">Position: </span>
         {output.position}
       </p>
-      <details className="mt-3">
-        <summary className="cursor-pointer font-medium">
-          Show the full argument
-        </summary>
-        <div className="mt-3">
-          <h5 className="font-semibold">Points</h5>
-          <ol className="mt-1 list-decimal space-y-3 pl-5">
-            {output.points.map((p, i) => (
-              <li key={i} className="wrap-anywhere">
-                <span className="whitespace-pre-wrap">{p.point}</span>
-                <span className="text-muted mt-1 block whitespace-pre-wrap">
-                  Facts: {p.facts}
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <h5 className="mt-4 font-semibold">Strongest point against</h5>
-          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
-            {output.strongest_point_against.statement}
-          </p>
-          <p className="text-muted mt-2 whitespace-pre-wrap wrap-anywhere">
-            Answer: {output.strongest_point_against.answer}
-          </p>
-
-          <h5 className="mt-4 font-semibold">Doubt</h5>
-          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
-            {output.doubt}
-          </p>
-
-          <h5 className="mt-4 font-semibold">Closing</h5>
-          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
-            {output.closing}
-          </p>
-        </div>
-      </details>
+      {expanded ? (
+        <div className="mt-4">{body}</div>
+      ) : (
+        <details className="mt-3">
+          <summary className="cursor-pointer font-medium">
+            Show the full argument
+          </summary>
+          <div className="mt-3">{body}</div>
+        </details>
+      )}
     </div>
+  );
+}
+
+function ArgumentBody({ output }: { output: AdvocateOutput }) {
+  return (
+    <>
+      <h5 className="font-semibold">Points</h5>
+      <ol className="mt-1 list-decimal space-y-3 pl-5">
+        {output.points.map((p, i) => (
+          <li key={i} className="wrap-anywhere">
+            <span className="whitespace-pre-wrap">{p.point}</span>
+            <span className="text-muted mt-1 block whitespace-pre-wrap">
+              Facts: {p.facts}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <h5 className="mt-4 font-semibold">Strongest point against</h5>
+      <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
+        {output.strongest_point_against.statement}
+      </p>
+      <p className="text-muted mt-2 whitespace-pre-wrap wrap-anywhere">
+        Answer: {output.strongest_point_against.answer}
+      </p>
+
+      <h5 className="mt-4 font-semibold">Doubt</h5>
+      <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
+        {output.doubt}
+      </p>
+
+      <h5 className="mt-4 font-semibold">Closing</h5>
+      <p className="mt-1 whitespace-pre-wrap wrap-anywhere">
+        {output.closing}
+      </p>
+    </>
   );
 }

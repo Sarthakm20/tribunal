@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { AmbientSound } from "@/components/ambient-sound";
 import { EntranceArt } from "@/components/entrance-cover";
 import { Figure } from "@/components/figure";
 import { Hall } from "@/components/hall";
@@ -149,35 +150,38 @@ function TitleScene({
 }) {
   // The picture is the cover; this is the caption slab in its lower third.
   return (
-    <div className="cover-caption">
-      <p className="cover-kicker">Tribunal <span aria-hidden="true">◆</span> A court of seven</p>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="cover-title"
-        data-text="The Final Judgment"
-      >
-        The Final Judgment
-      </h1>
-      <p className="font-display cover-subtitle">
-        The Tribunal of Case TRB-JS-001
-      </p>
-      <div className="cover-row">
-        <p className="cover-sentence">
-          Four advocates argue. Three judges rule alone. The final judgment is
-          yours.
+    <>
+      <AmbientSound />
+      <div className="cover-caption">
+        <p className="cover-kicker">Tribunal <span aria-hidden="true">◆</span> A court of seven</p>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="cover-title"
+          data-text="The Final Judgment"
+        >
+          The Final Judgment
+        </h1>
+        <p className="font-display cover-subtitle">
+          The Tribunal of Case TRB-JS-001
         </p>
-        <button type="button" className="primary-button" onClick={onEnter}>
-          Enter the court
-        </button>
-        <p className="cover-links">
-          <button type="button" className="link-button" onClick={onSkip}>
-            Skip to the case
+        <div className="cover-row">
+          <p className="cover-sentence">
+            Four advocates argue. Three judges rule alone. The final judgment is
+            yours.
+          </p>
+          <button type="button" className="primary-button" onClick={onEnter}>
+            Enter the court
           </button>
-          <Link href="/runs">Past runs</Link>
-        </p>
+          <p className="cover-links">
+            <button type="button" className="link-button" onClick={onSkip}>
+              Skip to the case
+            </button>
+            <Link href="/runs">Past runs</Link>
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

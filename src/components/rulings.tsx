@@ -88,7 +88,7 @@ export function Rulings({
   );
 }
 
-function Ruling({ output }: { output: JudgeOutput }) {
+export function Ruling({ output }: { output: JudgeOutput }) {
   return (
     <div>
       {/* The same classes for both verdict values (FR-5.4). */}
