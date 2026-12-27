@@ -1224,16 +1224,13 @@ body { background: #10151d; }
   filter: blur(18px) brightness(0.55) saturate(1.15);
 }
 
-/* A gold inner rule and a soft vignette, above the art. */
+/* A soft vignette above the art. */
 .stage-portrait::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  border: 2px solid var(--accent);
-  margin: 6px;
-  border-radius: 0.1rem;
   box-shadow: inset 0 0 3rem rgba(6, 8, 14, 0.75);
 }
 
@@ -1267,12 +1264,13 @@ body { background: #10151d; }
   to { transform: scale(1); }
 }
 
+/* The sign needs a set width: it sizes its one line of type from its own width. */
 .stage-portrait-sign {
   position: absolute;
   top: 0.9rem;
   left: 1rem;
   z-index: 2;
-  max-width: 45%;
+  width: clamp(9rem, 34%, 14rem);
   pointer-events: none;
 }
 
@@ -1280,15 +1278,9 @@ body { background: #10151d; }
   max-width: 100%;
 }
 
-.stage-portrait-sign .sign-board {
-  white-space: normal;
-  font-size: clamp(0.8rem, 2vw, 1.2rem);
-}
-
 @media (max-width: 639px) {
   .intro-stage:has(.stage-portrait) { min-height: clamp(15rem, 39dvh, 26rem); }
   .stage-portrait-sign { top: 0.6rem; left: 0.6rem; }
-  .stage-portrait-sign .sign-board { padding: 0.2rem 0.25rem; }
 }
 
 /* The run page: each advocate's art fills the arch of the seat. */
@@ -1739,4 +1731,44 @@ body { background: #10151d; }
   .prep-arch.is-working::after {
     animation: none;
   }
+}
+
+/* A judge's introduction has no sign, so the judge stands in the middle of
+   the panel, fading out at both sides. */
+@container (min-aspect-ratio: 5/4) {
+  .stage-portrait-center .stage-portrait-art {
+    left: 0;
+    width: auto;
+    aspect-ratio: auto;
+    background-size: 100cqh 100cqh;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+    -webkit-mask-size: 100cqh 100cqh;
+    mask-size: 100cqh 100cqh;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+}
+
+/* The Herald's first speech: the court behind the page is the picture, so
+   only the question stands over it, with no framed panel. */
+.opening-plain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.opening-plain-title {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  text-shadow:
+    0 3px 0 var(--ink),
+    0 0 1.2rem rgba(5, 6, 10, 0.9);
 }

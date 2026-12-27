@@ -1,7 +1,8 @@
+/** The Herald's first speech: the question alone, over the court behind the page. */
 export function OpeningScene() {
   return (
-    <div className="opening courtroom-opening" role="img" aria-label="The courtroom and its three judges">
-      <p className="opening-title font-display">Was it justified?</p>
+    <div className="opening-plain">
+      <p className="opening-plain-title font-display">Was it justified?</p>
     </div>
   );
 }

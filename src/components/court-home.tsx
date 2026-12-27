@@ -153,7 +153,9 @@ function TitleScene({
     <>
       <AmbientSound />
       <div className="cover-caption">
-        <p className="cover-kicker">Tribunal <span aria-hidden="true">◆</span> A court of seven</p>
+        <p className="cover-kicker">
+          Tribunal <span aria-hidden="true">◆</span> A court of seven
+        </p>
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -216,7 +218,12 @@ function IntroScene({
     <div className="intro">
       <h1 className="sr-only">The introduction</h1>
       {/* Screen readers get each full line at once, not letter by letter. */}
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {spoken}
       </div>
 
@@ -231,7 +238,7 @@ function IntroScene({
             // A speaker with art: the art is the panel, with nobody behind it.
             <div
               key={index}
-              className="rise-in stage-portrait"
+              className={`rise-in stage-portrait${advocate ? "" : " stage-portrait-center"}`}
               style={artStyle(entry.speaker)}
             >
               <span className="stage-portrait-art" aria-hidden="true" />
@@ -248,7 +255,11 @@ function IntroScene({
               <div className="sign-slot">
                 {advocate ? <Sign name={advocate.name} /> : null}
               </div>
-              <Figure who={entry.speaker} state="lit" className="figure-stage" />
+              <Figure
+                who={entry.speaker}
+                state="lit"
+                className="figure-stage"
+              />
               {/* a timber ledge under the figure, where the drawing is cut at the waist */}
               <span className="stage-ledge" aria-hidden="true" />
             </div>
@@ -261,13 +272,18 @@ function IntroScene({
         // A click on the box is the same as Continue, except on a control
         // inside it, or when the reader is selecting text.
         onClick={(e) => {
-          const onControl = (e.target as HTMLElement).closest("button, a") !== null;
+          const onControl =
+            (e.target as HTMLElement).closest("button, a") !== null;
           const selected = window.getSelection()?.toString() ?? "";
           if (boxClickContinues(onControl, selected)) onContinue();
         }}
       >
         <p className="name-plate">{entry.name}</p>
-        <button type="button" className="link-button dialogue-skip" onClick={onSkip}>
+        <button
+          type="button"
+          className="link-button dialogue-skip"
+          onClick={onSkip}
+        >
           Skip to the case
         </button>
         {/* Every entry is laid out in the same cell, so the box keeps one
@@ -312,7 +328,11 @@ function IntroScene({
               key={who}
               className={`speaker-chip ${current ? "speaker-chip-on" : "speaker-chip-off"}`}
             >
-              <Figure who={who} state={current ? "lit" : "normal"} detail={false} />
+              <Figure
+                who={who}
+                state={current ? "lit" : "normal"}
+                detail={false}
+              />
             </li>
           );
         })}
