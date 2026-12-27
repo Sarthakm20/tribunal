@@ -9,6 +9,20 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**/*": ["./assets/**/*"],
   },
+  // Cross-origin isolation lets the voice model use several processor
+  // threads in the browser (shared memory), which makes speech much faster.
+  // "credentialless" still loads the model files from their CDNs.
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

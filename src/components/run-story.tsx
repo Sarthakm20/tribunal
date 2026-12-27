@@ -70,7 +70,8 @@ export function RunStory({
   }, [index]);
 
   // The voices: the model loads while the advocates prepare, and the opinion
-  // on screen and the next one are voiced as soon as their text is in.
+  // on screen and the next one are voiced as soon as their text is in, in
+  // the same voice the character used in the introduction.
   useEffect(() => {
     const engine = voiceEngine();
     engine.prepare();

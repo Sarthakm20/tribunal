@@ -8,16 +8,13 @@ import { splitSentences } from "./script";
  * The voice is made by Kokoro in a Web Worker (public/voice-worker.js), one
  * sentence at a time, so the first words can play long before the whole
  * opinion is made. Play, pause and resume keep their place to the sample.
- * When the model cannot load, or the device makes speech slower than it is
- * spoken, the browser's own voice reads instead, so nobody waits for it.
+ * Every character keeps the voice of its introduction: the same blend, the
+ * same lowered pitch and the same stone-hall echo. There is no other voice:
+ * while the audio is not ready, the button says so and waits.
  */
 
 export type ModelState = "idle" | "loading" | "ready" | "failed";
-export type VoiceMode = "kokoro" | "device";
 export type TrackState = "idle" | "waiting" | "playing" | "paused" | "ended";
-
-/** Slower than this (seconds to make one second of speech) uses the device voice. */
-const SLOW_RTF = 1;
 
 export type Track = {
   id: string;
@@ -29,8 +26,6 @@ export type Track = {
   /** Where playback is: which sentence, and how far into it (seconds of the made audio). */
   sentence: number;
   offset: number;
-  /** Kokoro keeps its place in seconds, the device voice in letters. */
-  offsetUnit: "seconds" | "letters";
   // timings, in ms since the page loaded
   requestedAt: number;
   firstChunkAt: number | null;
@@ -46,12 +41,13 @@ type Chain = { input: AudioNode };
 
 class VoiceEngine {
   model: ModelState = "idle";
-  mode: VoiceMode = "kokoro";
   loaded = 0;
   total = 0;
   loadMs: number | null = null;
   benchRtf: number | null = null;
   error: string | null = null;
+  /** True when the page is cross-origin isolated, so the model can use several threads. */
+  isolated = false;
 
   private worker: Worker | null = null;
   private tracks = new Map<string, Track>();
@@ -64,9 +60,6 @@ class VoiceEngine {
     source: AudioBufferSourceNode | null;
     startedAt: number;
     startOffset: number;
-    utterance: SpeechSynthesisUtterance | null;
-    spokenFrom: number;
-    charIndex: number;
   } | null = null;
 
   // ---- store for React ----
@@ -85,12 +78,12 @@ class VoiceEngine {
     if (this.model !== "idle" || typeof window === "undefined") return;
     if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") {
       this.model = "failed";
-      this.mode = "device";
-      this.error = "This browser cannot run the voice model.";
+      this.error = "This browser cannot run the voices.";
       this.changed();
       return;
     }
     this.model = "loading";
+    this.isolated = window.crossOriginIsolated === true;
     this.worker = new Worker("/voice-worker.js", { type: "module" });
     this.worker.onmessage = (e: MessageEvent) => this.onWorker(e.data);
     this.worker.onerror = () => this.fail("The voice model could not start.");
@@ -102,11 +95,12 @@ class VoiceEngine {
 
   private fail(error: string) {
     this.model = "failed";
-    this.mode = "device";
     this.error = error;
-    // A track that was waiting for the model is read by the device voice instead.
     const cur = this.current;
-    if (cur && cur.track.state === "waiting") this.startDevice(cur.track);
+    if (cur && cur.track.state === "waiting") {
+      cur.track.state = "paused";
+      this.current = null;
+    }
     this.changed();
   }
 
@@ -131,11 +125,6 @@ class VoiceEngine {
       this.model = "ready";
       this.loadMs = msg.loadMs ?? null;
       this.benchRtf = msg.benchRtf ?? null;
-      if (this.benchRtf !== null && this.benchRtf > SLOW_RTF) {
-        this.mode = "device";
-        const cur = this.current;
-        if (cur && cur.track.state === "waiting") this.startDevice(cur.track);
-      }
       this.changed();
     } else if (msg.type === "failed") {
       this.fail(msg.error ?? "The voice model could not load.");
@@ -187,7 +176,6 @@ class VoiceEngine {
       state: "idle",
       sentence: 0,
       offset: 0,
-      offsetUnit: "seconds",
       requestedAt: performance.now(),
       firstChunkAt: null,
       doneAt: null,
@@ -197,7 +185,7 @@ class VoiceEngine {
       firstWaitMs: null,
     };
     this.tracks.set(id, track);
-    if (this.worker && this.mode === "kokoro") {
+    if (this.worker) {
       const v = CAST[speaker];
       this.worker.postMessage({ type: "speak", id, alias: v.alias, speed: v.genSpeed, sentences });
     }
@@ -219,14 +207,11 @@ class VoiceEngine {
       track.offset = 0;
     }
     if (track.tappedAt === null) track.tappedAt = performance.now();
-    this.current = { track, source: null, startedAt: 0, startOffset: 0, utterance: null, spokenFrom: 0, charIndex: 0 };
-    if (this.mode === "device") {
-      this.startDevice(track);
-    } else {
-      this.worker?.postMessage({ type: "first", id: track.id });
-      this.audio(); // made inside the tap, so the browser lets it play
-      this.playChunk(track);
-    }
+    if (this.model === "failed") return;
+    this.current = { track, source: null, startedAt: 0, startOffset: 0 };
+    this.worker?.postMessage({ type: "first", id: track.id });
+    this.audio(); // made inside the tap, so the browser lets it play
+    this.playChunk(track);
     this.changed();
   }
 
@@ -238,16 +223,8 @@ class VoiceEngine {
     if (cur.source && this.ctx) {
       const rate = CAST[track.speaker].rate;
       track.offset = cur.startOffset + (this.ctx.currentTime - cur.startedAt) * rate;
-      track.offsetUnit = "seconds";
       cur.source.onended = null;
       cur.source.stop();
-    }
-    if (cur.utterance) {
-      cur.utterance.onend = null;
-      cur.utterance.onboundary = null;
-      window.speechSynthesis.cancel();
-      track.offset = cur.spokenFrom + cur.charIndex;
-      track.offsetUnit = "letters";
     }
     if (track.state !== "ended") track.state = "paused";
     this.current = null;
@@ -280,32 +257,53 @@ class VoiceEngine {
       filter("peaking", 3200, -2);
     } else {
       filter("highpass", 110);
+      // Web Audio reads a high-pass Q in dB: -3 dB is the plain 2-pole filter ffmpeg uses.
+      (nodes[0] as BiquadFilterNode).Q.value = -3.01;
       filter("peaking", 4200, 3);
       filter("peaking", 250, -2);
     }
+    // The samples' compressor: threshold 0.12 (about -18 dB) at 3:1 for the
+    // low voices, 0.15 (about -16.5 dB) at 2.5:1 for the clear ones.
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = tone === "low" ? -18 : -16;
+    comp.threshold.value = tone === "low" ? -18.4 : -16.5;
     comp.ratio.value = tone === "low" ? 3 : 2.5;
+    comp.knee.value = 0;
+    comp.attack.value = tone === "low" ? 0.01 : 0.008;
+    comp.release.value = tone === "low" ? 0.2 : 0.15;
     nodes.push(comp);
     for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
-    const out = ctx.createGain();
-    out.gain.value = 0.9;
-    comp.connect(out);
-    // Echoes off the stone, as in the samples: 55, 110, 190 and 290 ms.
-    const hall = [
+    // The stone-hall echo, as the samples' aecho: 0.8 of the voice plus
+    // echoes at 55, 110, 190 and 290 ms, all at 0.75.
+    const hall = ctx.createGain();
+    hall.gain.value = 0.75;
+    const dry = ctx.createGain();
+    dry.gain.value = 0.8;
+    comp.connect(dry).connect(hall);
+    const echoes = [
       [0.055, 0.32],
       [0.11, 0.22],
       [0.19, 0.14],
       [0.29, 0.08],
     ];
-    for (const [delay, gain] of hall) {
+    for (const [delay, gain] of echoes) {
       const d = ctx.createDelay(1);
       d.delayTime.value = delay;
       const g = ctx.createGain();
       g.gain.value = gain;
-      comp.connect(d).connect(g).connect(out);
+      comp.connect(d).connect(g).connect(hall);
     }
-    out.connect(ctx.destination);
+    // The samples are levelled to -16 LUFS. Measured on Kokoro's output, the
+    // chain above lands near -29 (low) and -26 (clear), so these gains bring
+    // it close, and a limiter stops any peak from clipping.
+    const level = ctx.createGain();
+    level.gain.value = tone === "low" ? 4.2 : 3.0;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -1.5;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.1;
+    hall.connect(level).connect(limiter).connect(ctx.destination);
     const made = { input: nodes[0] };
     this.chains.set(tone, made);
     return made;
@@ -339,8 +337,7 @@ class VoiceEngine {
     source.buffer = buffer;
     source.playbackRate.value = voice.rate;
     source.connect(this.chain(voice.tone).input);
-    // A place saved by the device voice is in letters: start the sentence again.
-    const offset = track.offsetUnit === "seconds" ? Math.min(track.offset, buffer.duration) : 0;
+    const offset = Math.min(track.offset, buffer.duration);
     source.start(0, offset);
     cur.source = source;
     cur.startedAt = ctx.currentTime;
@@ -355,56 +352,6 @@ class VoiceEngine {
       track.offset = 0;
       this.playChunk(track);
     };
-    this.changed();
-  }
-
-  // ---- The device's own voice ----
-
-  private startDevice(track: Track) {
-    const cur = this.current;
-    if (!cur || cur.track !== track || typeof window === "undefined" || !window.speechSynthesis) {
-      return;
-    }
-    if (cur.source) {
-      cur.source.onended = null;
-      cur.source.stop();
-      cur.source = null;
-    }
-    if (track.sentence >= track.sentences.length) {
-      track.state = "ended";
-      track.sentence = 0;
-      track.offset = 0;
-      this.current = null;
-      this.changed();
-      return;
-    }
-    const sentence = track.sentences[track.sentence];
-    // A place saved by Kokoro is in seconds, not letters: start the sentence again.
-    const from = track.offsetUnit === "letters" && track.offset < sentence.length ? track.offset : 0;
-    const u = new SpeechSynthesisUtterance(sentence.slice(from));
-    const tone = CAST[track.speaker].tone;
-    u.pitch = tone === "low" ? 0.6 : 1.05;
-    u.rate = 0.92;
-    const voices = window.speechSynthesis.getVoices();
-    const british = voices.find((v) => v.lang === "en-GB") ?? voices.find((v) => v.lang.startsWith("en"));
-    if (british) u.voice = british;
-    cur.utterance = u;
-    cur.spokenFrom = from;
-    cur.charIndex = 0;
-    u.onboundary = (e) => {
-      cur.charIndex = e.charIndex;
-    };
-    u.onend = () => {
-      if (this.current?.utterance !== u) return;
-      track.sentence++;
-      track.offset = 0;
-      this.startDevice(track);
-    };
-    if (track.firstWaitMs === null && track.tappedAt !== null) {
-      track.firstWaitMs = performance.now() - track.tappedAt;
-    }
-    track.state = "playing";
-    window.speechSynthesis.speak(u);
     this.changed();
   }
 }

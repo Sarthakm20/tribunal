@@ -48,6 +48,16 @@ export function VoiceButton({ id, name }: { id: string; name: string }) {
   const engine = useEngine();
   const track = engine.track(id);
   const on = track?.state === "playing" || track?.state === "waiting";
+  if (engine.model === "failed") {
+    return (
+      <div className="voice-box">
+        <p className="text-muted">
+          The voices could not load in this browser, so this opinion can only be read.
+          {engine.error ? ` (${engine.error})` : ""}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="voice-box">
@@ -69,13 +79,7 @@ export function VoiceButton({ id, name }: { id: string; name: string }) {
 /** For measuring on real devices while the voices are being tried out. */
 function VoiceTimings({ engine, track }: { engine: VoiceEngine; track: Track | undefined }) {
   const rows: string[] = [];
-  if (engine.mode === "device") {
-    rows.push(
-      engine.model === "failed"
-        ? `Using this device's own voice: ${engine.error ?? "the voice model could not load"}.`
-        : `Using this device's own voice: it made speech ${engine.benchRtf?.toFixed(2)}× slower than real time.`,
-    );
-  } else if (engine.model === "loading") {
+  if (engine.model === "loading") {
     rows.push(
       engine.total > 0
         ? `Loading the voices: ${megabytes(engine.loaded)} of ${megabytes(engine.total)}.`
@@ -83,10 +87,10 @@ function VoiceTimings({ engine, track }: { engine: VoiceEngine; track: Track | u
     );
   } else if (engine.model === "ready") {
     rows.push(
-      `Voice model ready in ${seconds(engine.loadMs)}${engine.total > 0 ? ` (${megabytes(engine.total)} downloaded)` : ""}. This device makes 1 s of speech in ${engine.benchRtf?.toFixed(2)} s.`,
+      `Voice model ready in ${seconds(engine.loadMs)}${engine.total > 0 ? ` (${megabytes(engine.total)} downloaded)` : " (already saved in this browser)"}. This device makes 1 s of speech in ${engine.benchRtf?.toFixed(2)} s, using ${engine.isolated ? "several processor threads" : "one processor thread"}.`,
     );
   }
-  if (track && engine.mode === "kokoro") {
+  if (track) {
     const made = track.chunks.filter((c) => c !== undefined).length;
     const first = track.firstChunkAt === null ? null : track.firstChunkAt - track.requestedAt;
     rows.push(
