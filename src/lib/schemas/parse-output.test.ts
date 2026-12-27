@@ -31,7 +31,36 @@ describe("parseAgentOutput", () => {
 
   it("does not pull JSON out of prose", () => {
     const r = parseAgentOutput(`Here is my ruling: ${json}`, judgeOutputSchema);
-    expect(r).toEqual({ ok: false, error: "Output is not valid JSON" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toMatch(/^Output is not valid JSON/);
+      expect(r.error).toContain("no text before it");
+    }
+  });
+
+  it("says where an extra closing brace ends the object early", () => {
+    // The slip Grey Worm's model made twice on Dec 27: an extra } after "doubt".
+    const raw = [
+      "{",
+      '  "verdict": "NOT JUSTIFIED",',
+      '  "doubt": "One doubt"',
+      "  },",
+      '  "closing": "The end."',
+      "}",
+    ].join("\n");
+    const r = parseAgentOutput(raw, judgeOutputSchema);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain("Output is not valid JSON at line 4, column 4");
+      expect(r.error).toContain('("},")');
+      expect(r.error).toContain("extra closing } or ]");
+    }
+  });
+
+  it("says when the answer stops before the JSON is complete", () => {
+    const r = parseAgentOutput('{"verdict": "JUSTI', judgeOutputSchema);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("stops before the JSON is complete");
   });
 
   it("reports empty input", () => {

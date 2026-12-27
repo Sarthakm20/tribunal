@@ -348,7 +348,8 @@ describe("failures (FR-2.5, FR-4.2 to FR-4.9)", () => {
       attempts: 2,
       output: null,
       rawOutput: "this is not json",
-      error: "Output is not valid JSON",
+      error:
+        "Output is not valid JSON. The answer must be the JSON object alone, starting with {, with no text before it.",
     });
   });
 
