@@ -1,5 +1,6 @@
 import { PlainState } from "@/components/agent-status";
 import { Figure, figureStateFor } from "@/components/figure";
+import { artStyle, hasPortrait } from "@/components/portrait";
 import type { AgentView, RunView } from "@/lib/runs/service";
 import { agentModelLine } from "@/lib/view/run-state";
 import type { JudgeOutput } from "@/lib/schemas/judge";
@@ -39,17 +40,30 @@ export function Rulings({
               key={agent.key}
               className="record-card min-w-0 p-4 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0"
             >
-              <div className="flex items-end gap-3">
-                <Figure
-                  who={agent.key as JudgeKey}
-                  state={figureStateFor(state.kind)}
-                  className="h-24 w-auto shrink-0"
-                />
+              {hasPortrait(agent.key as JudgeKey) ? (
                 <div className="min-w-0">
-                  <h3 className="reading-caps text-2xl">{profile.name}</h3>
+                  {/* The judge's own art, in an arch at the head of the card. */}
+                  <span
+                    className={`judge-portrait figure-${figureStateFor(state.kind)}`}
+                    style={artStyle(agent.key as JudgeKey)}
+                    aria-hidden="true"
+                  />
+                  <h3 className="reading-caps mt-3 text-2xl">{profile.name}</h3>
                   <p className="text-muted">Based on {profile.basedOn}</p>
                 </div>
-              </div>
+              ) : (
+                <div className="flex items-end gap-3">
+                  <Figure
+                    who={agent.key as JudgeKey}
+                    state={figureStateFor(state.kind)}
+                    className="h-24 w-auto shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="reading-caps text-2xl">{profile.name}</h3>
+                    <p className="text-muted">Based on {profile.basedOn}</p>
+                  </div>
+                </div>
+              )}
               <div>
                 {modelLine ? (
                   <p className="text-muted mt-2 wrap-anywhere">{modelLine}</p>

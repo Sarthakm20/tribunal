@@ -118,7 +118,7 @@ export function RunPage({
 
   return (
     <div className="court-page">
-      <header className="record-card p-5 sm:p-6">
+      <header className="record-card run-header p-5 sm:p-6">
         <h1 className="text-accent text-4xl font-bold sm:text-5xl">
           Case {run.caseId}
         </h1>

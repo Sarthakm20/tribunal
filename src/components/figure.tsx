@@ -1,4 +1,4 @@
-import { Portrait } from "./portrait";
+import { Portrait, hasPortrait } from "./portrait";
 import { useId } from "react";
 import type { AgentState } from "@/lib/view/agent-state";
 import type { Speaker } from "@/lib/view/intro";
@@ -62,7 +62,7 @@ export function Figure({
   const Person = PEOPLE[who];
   // Keep portrait selection separate from the fallback figure orientation.
   const flip = FACES_LEFT.has(who);
-  const portrait = ["jon-snow", "tyrion-lannister", "daenerys-targaryen", "grey-worm", "judge-a", "judge-b", "judge-c"].includes(who);
+  const portrait = hasPortrait(who);
   return (
     <svg
       viewBox="0 0 240 280"

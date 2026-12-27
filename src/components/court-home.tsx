@@ -13,6 +13,7 @@ import { Figure } from "@/components/figure";
 import { Hall } from "@/components/hall";
 import { HomeForm } from "@/components/home-form";
 import { OpeningScene } from "@/components/opening-scene";
+import { artStyle, hasPortrait } from "@/components/portrait";
 import { Sign } from "@/components/seat";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { Version } from "@/lib/models";
@@ -92,7 +93,18 @@ export function CourtHome({
     <Hall
       dim={flow.step === "choice"}
       className={flow.step === "choice" ? undefined : "hall-fit"}
-      art={flow.step === "title" ? <EntranceArt /> : undefined}
+      art={
+        flow.step === "title" ? (
+          <EntranceArt />
+        ) : flow.step === "intro" && hasPortrait(INTRO[flow.index].speaker) ? (
+          // Behind a speaker: a soft wash of that speaker's own art, not the bench.
+          <div
+            key={INTRO[flow.index].speaker}
+            className="hall-room hall-speaker"
+            style={artStyle(INTRO[flow.index].speaker)}
+          />
+        ) : undefined
+      }
     >
       <div className={flow.step === "title" ? "scene scene-cover" : "scene"}>
         {flow.step === "title" ? (
@@ -210,6 +222,20 @@ function IntroScene({
             // The Herald's first speech: the whole court, not one figure.
             <div key={index} className="rise-in opening-wrap">
               <OpeningScene />
+            </div>
+          ) : hasPortrait(entry.speaker) ? (
+            // A speaker with art: the art is the panel, with nobody behind it.
+            <div
+              key={index}
+              className="rise-in stage-portrait"
+              style={artStyle(entry.speaker)}
+            >
+              <span className="stage-portrait-art" aria-hidden="true" />
+              {advocate ? (
+                <div className="stage-portrait-sign">
+                  <Sign name={advocate.name} />
+                </div>
+              ) : null}
             </div>
           ) : (
             <div key={index} className="rise-in stage-figure">

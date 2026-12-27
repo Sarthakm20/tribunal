@@ -1172,3 +1172,179 @@ body { background: #10151d; }
   .stage-figure .figure-stage { max-height: clamp(15rem, 39dvh, 26rem); }
   .stage-figure .sign-board { padding: .2rem .25rem; }
 }
+
+/* ---------- The owner's character art (portraits in place of the bench) ---------- */
+
+/* Behind an introduced speaker: a soft, dark wash of that speaker's own art. */
+.hall-speaker {
+  inset: -3rem;
+  width: auto;
+  height: auto;
+  background: var(--art) center 30% / cover no-repeat;
+  filter: blur(28px) brightness(0.32) saturate(1.2);
+  animation: fade-in 0.6s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The speaker's panel: the art is the whole panel, framed like a comic panel. */
+.intro-stage:has(.stage-portrait) {
+  min-height: clamp(17rem, 42dvh, 35rem);
+}
+
+.intro-stage-inner:has(.stage-portrait) {
+  align-items: stretch;
+}
+
+.intro-stage-inner > .stage-portrait {
+  position: relative;
+  width: min(100%, 44rem);
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #141923;
+  border: 4px solid var(--ink);
+  border-radius: 0.2rem;
+  box-shadow:
+    inset 0 0 0 2px #677084,
+    6px 6px 0 var(--ink);
+}
+
+/* The same art, blurred, fills the panel around the portrait. */
+.stage-portrait::before {
+  content: "";
+  position: absolute;
+  inset: -2rem;
+  z-index: -1;
+  background: var(--art) center 30% / cover no-repeat;
+  filter: blur(18px) brightness(0.55) saturate(1.15);
+}
+
+/* A gold inner rule and a soft vignette, above the art. */
+.stage-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 2px solid var(--accent);
+  margin: 6px;
+  border-radius: 0.1rem;
+  box-shadow: inset 0 0 3rem rgba(6, 8, 14, 0.75);
+}
+
+/* The portrait itself: full height on the right, fading into the wash on its left. */
+.stage-portrait-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  background: var(--art) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28%);
+  animation: portrait-in 1.4s ease-out both;
+}
+
+/* Narrow panels: the portrait fills the width and fades out at the foot. */
+@container (max-aspect-ratio: 5/4) {
+  .stage-portrait-art {
+    left: 0;
+    aspect-ratio: auto;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+}
+
+@keyframes portrait-in {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+.stage-portrait-sign {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  z-index: 2;
+  max-width: 45%;
+  pointer-events: none;
+}
+
+.stage-portrait-sign .sign {
+  max-width: 100%;
+}
+
+.stage-portrait-sign .sign-board {
+  white-space: normal;
+  font-size: clamp(0.8rem, 2vw, 1.2rem);
+}
+
+@media (max-width: 639px) {
+  .intro-stage:has(.stage-portrait) { min-height: clamp(15rem, 39dvh, 26rem); }
+  .stage-portrait-sign { top: 0.6rem; left: 0.6rem; }
+  .stage-portrait-sign .sign-board { padding: 0.2rem 0.25rem; }
+}
+
+/* The run page: each advocate's art fills the arch of the seat. */
+.alcove-art {
+  background: #141923;
+}
+
+.seat:has(.alcove-art) {
+  width: 12rem;
+}
+
+.alcove-art {
+  height: 12rem;
+}
+
+.alcove-portrait {
+  position: absolute;
+  inset: 0;
+  background: var(--art) center top / cover no-repeat;
+  transition: opacity 0.4s;
+}
+
+@media (max-width: 639px) {
+  .seat:has(.alcove-art) { width: 11rem; }
+  .alcove-art { height: 11rem; }
+}
+
+/* Each judge's art, in an arch at the head of the ruling card. */
+.judge-portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 15rem;
+  background: var(--art) center 15% / cover no-repeat;
+  border: 3px solid var(--ink);
+  border-radius: 6rem 6rem 0.2rem 0.2rem;
+  box-shadow:
+    inset 0 0 0 2px #677084,
+    4px 4px 0 var(--ink);
+  transition: opacity 0.4s;
+}
+
+/* The court behind the case header: the owner's courtroom art, darkened so the text reads. */
+.run-header {
+  background:
+    linear-gradient(180deg, rgba(20, 25, 35, 0.72), rgba(48, 56, 73, 0.97) 62%),
+    url("/art/courtroom.webp") center 28% / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-speaker,
+  .stage-portrait-art {
+    animation: none;
+  }
+  .alcove-portrait,
+  .judge-portrait {
+    transition: none;
+  }
+}
