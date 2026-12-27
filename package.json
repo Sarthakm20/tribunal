@@ -10,7 +10,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "prebuild": "node scripts/fetch-portraits.mjs",
+    "predev": "node scripts/fetch-portraits.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
