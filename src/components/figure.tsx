@@ -86,6 +86,7 @@ export function Figure({
           <Person uid={uid} detail={detail} flip={flip} />
         </g>
       </g>
+      </>}
     </svg>
   );
 }
