@@ -60,6 +60,7 @@ export function Figure({
 }) {
   const uid = `f${useId().replace(/:/g, "")}`;
   const Person = PEOPLE[who];
+  // Keep portrait selection separate from the fallback figure orientation.
   const flip = FACES_LEFT.has(who);
   const portrait = ["jon-snow", "tyrion-lannister", "daenerys-targaryen", "grey-worm"].includes(who);
   return (
