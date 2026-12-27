@@ -27,6 +27,14 @@ export const PARTICIPANT_COLOURS: readonly string[] = [
 
 export const WAX_RED = "#9a2f26";
 
+// Preview artwork: externally hosted illustrations; see docs/portrait-credits.md.
+const PORTRAITS: Partial<Record<FigureKey, string>> = {
+  "jon-snow": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/cacc2058492333.5a0884d1daa7e.jpg",
+  "tyrion-lannister": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/af077f58492333.5a088ced6db39.jpg",
+  "daenerys-targaryen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/50e97458492333.5a28763d57601.jpg",
+  "grey-worm": "https://img-9gag-fun.9cache.com/photo/aVM3Y0w_460s.jpg",
+};
+
 /**
  * Everyone is drawn facing right and mirrored when they face left: the
  * prosecution turns to its left, the defence to its right, and the three
@@ -58,7 +66,7 @@ export function Figure({
 }) {
   const uid = `f${useId().replace(/:/g, "")}`;
   const Person = PEOPLE[who];
-  const flip = FACES_LEFT.has(who);
+  const flip = FACES_LEFT.has(who);\n  const portrait = PORTRAITS[who];
   return (
     <svg
       viewBox="0 0 240 280"
@@ -68,7 +76,7 @@ export function Figure({
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      <defs>
+      {portrait ? (\n        <image href={portrait} x="0" y="0" width="240" height="280" preserveAspectRatio="xMidYMid slice" />\n      ) : <>\n      <defs>
         {/* cut flat at the waist; props may rise above the head and out to the sides */}
         <clipPath id={`${uid}-all`}>
           <rect x="-140" y="-140" width="520" height="420" />
