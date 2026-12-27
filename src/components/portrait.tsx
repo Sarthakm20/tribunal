@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { portraitAssets } from "./portrait-assets";
 import type { FigureKey } from "./figure";
 
 // Original ink-and-colour portraits for the four advocates. Drawn in a
@@ -12,6 +13,13 @@ const palettes = {
 export function Portrait({who}: {who: FigureKey}) {
   const id=useId().replace(/:/g,"");
   if (!(who in palettes)) return null;
+  if (portraitAssets[who]) {
+    return <g>
+      <image href={`/portraits/${who}.jpg`} x={who === "jon-snow" ? -135 : 0}
+        y={who === "jon-snow" ? -20 : 0} width={who === "jon-snow" ? 380 : 240}
+        height={who === "jon-snow" ? 311 : 280} preserveAspectRatio="xMidYMid slice" />
+    </g>;
+  }
   const p=palettes[who as keyof typeof palettes];
   const d=who==="daenerys-targaryen", j=who==="jon-snow", t=who==="tyrion-lannister", g=who==="grey-worm";
   return <g>
