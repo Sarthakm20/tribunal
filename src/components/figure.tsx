@@ -66,7 +66,8 @@ export function Figure({
 }) {
   const uid = `f${useId().replace(/:/g, "")}`;
   const Person = PEOPLE[who];
-  const flip = FACES_LEFT.has(who);\n  const portrait = PORTRAITS[who];
+  const flip = FACES_LEFT.has(who);
+  const portrait = PORTRAITS[who];
   return (
     <svg
       viewBox="0 0 240 280"
@@ -76,7 +77,10 @@ export function Figure({
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      {portrait ? (\n        <image href={portrait} x="0" y="0" width="240" height="280" preserveAspectRatio="xMidYMid slice" />\n      ) : <>\n      <defs>
+      {portrait ? (
+        <image href={portrait} x="0" y="0" width="240" height="280" preserveAspectRatio="xMidYMid slice" />
+      ) : <>
+      <defs>
         {/* cut flat at the waist; props may rise above the head and out to the sides */}
         <clipPath id={`${uid}-all`}>
           <rect x="-140" y="-140" width="520" height="420" />
