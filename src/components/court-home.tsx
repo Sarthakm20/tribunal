@@ -138,6 +138,7 @@ function TitleScene({
   // The picture is the cover; this is the caption slab in its lower third.
   return (
     <div className="cover-caption">
+      <p className="cover-kicker">Tribunal <span aria-hidden="true">◆</span> A court of seven</p>
       <h1
         ref={headingRef}
         tabIndex={-1}

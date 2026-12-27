@@ -103,10 +103,10 @@ export function EntranceArt() {
         </g>
         <Bar y={470} width={1200} h={80} />
         <g className="drift-front">
-          <Person who="tyrion-lannister" cx={212} y={184} scale={1.38} className="cover-advocate" />
-          <Person who="grey-worm" cx={988} y={184} scale={1.38} className="cover-advocate" />
-          <Person who="daenerys-targaryen" cx={728} y={216} scale={1.4} className="cover-advocate" />
-          <Person who="jon-snow" cx={462} y={216} scale={1.4} className="cover-advocate" />
+          <Person who="tyrion-lannister" cx={155} y={162} scale={1.55} className="cover-advocate" />
+          <Person who="grey-worm" cx={1045} y={162} scale={1.55} className="cover-advocate" />
+          <Person who="daenerys-targaryen" cx={765} y={152} scale={1.52} className="cover-advocate" />
+          <Person who="jon-snow" cx={435} y={152} scale={1.52} className="cover-advocate" />
         </g>
         <Light w={1200} h={700} />
         <Barrier y={548} width={1200} />
@@ -129,10 +129,10 @@ export function EntranceArt() {
         </g>
         <Bar y={372} width={375} h={70} />
         <g className="drift-front">
-          <Person who="tyrion-lannister" cx={46} y={206} scale={0.74} className="cover-advocate" />
-          <Person who="daenerys-targaryen" cx={338} y={206} scale={0.74} className="cover-advocate" />
-          <Person who="grey-worm" cx={236} y={226} scale={0.8} className="cover-advocate" />
-          <Person who="jon-snow" cx={136} y={226} scale={0.8} className="cover-advocate" />
+          <Person who="tyrion-lannister" cx={42} y={198} scale={0.86} className="cover-advocate" />
+          <Person who="daenerys-targaryen" cx={333} y={198} scale={0.86} className="cover-advocate" />
+          <Person who="grey-worm" cx={244} y={244} scale={0.95} className="cover-advocate" />
+          <Person who="jon-snow" cx={130} y={244} scale={0.95} className="cover-advocate" />
         </g>
         <Light w={375} h={752} />
         <Barrier y={436} width={375} />

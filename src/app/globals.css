@@ -1061,3 +1061,23 @@ pre {
     transition: none;
   }
 }
+
+/* Westeros edition: illustrated ensemble cover and cool stone palette. */
+:root { --background: #10151d; --foreground: #f1e9d8; --muted: #b8becb; --border: #677084; --ink: #101019; --surface: #202733; --surface-raised: #303849; --accent: #e6bb72; }
+body { background: #10151d; }
+.cover-advocate { filter: brightness(1.13) saturate(1.18) drop-shadow(5px 4px 0 rgba(9,10,20,.42)); }
+.cover-judge { filter: brightness(.85) saturate(.85); }
+.cover-caption { background: linear-gradient(165deg,#252c3b,#141923 70%); border-top: 5px solid #101019; box-shadow: inset 0 3px 0 #d2a66c; gap: .45rem; padding: .9rem 1rem 1.1rem; }
+.cover-kicker { font: 700 .72rem/1.3 var(--font-alegreya), Georgia, serif; letter-spacing: .24em; text-transform: uppercase; color: #e6bb72; }
+.cover-kicker span { padding: 0 .35em; }
+.cover-title { font-size: min(7vw,8dvh,4.6rem); letter-spacing: .045em; }
+.cover-subtitle { color: #d1d8e4; }
+.cover-row { gap: .6rem 1.6rem; }
+.cover-sentence { color: #d4d9e3; }
+.cover-caption .primary-button { background: #e6bb72; }
+@media (max-aspect-ratio: 27/20) { .cover-title { font-size: min(11vw,7dvh); } .cover-kicker { letter-spacing: .16em; } }
+.alcove { background: #39465c; }
+.seat-defence .alcove { background: linear-gradient(110deg,#70829a 0 32%,#39465c 32%); }
+.seat-prosecution .alcove { background: linear-gradient(250deg,#826477 0 32%,#463547 32%); }
+.dialogue, .version-card { background: #202633; }
+.speaker-chip { background: #36445b; }
