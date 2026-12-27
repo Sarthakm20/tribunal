@@ -15,6 +15,7 @@ import { Hall } from "@/components/hall";
 import { HomeForm } from "@/components/home-form";
 import { OpeningScene } from "@/components/opening-scene";
 import { artStyle, hasPortrait } from "@/components/portrait";
+import { introClip } from "@/lib/voice/cast";
 import { Sign } from "@/components/seat";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { Version } from "@/lib/models";
@@ -79,6 +80,37 @@ export function CourtHome({
     target?.focus();
   }, [flow.step]);
 
+  // Each introduction is spoken in its character's recorded voice. There is
+  // no button: the first clip starts inside the tap on "Enter the court" (or
+  // "Hear the introduction again"), which lets the browser play the rest.
+  const voice = useRef<HTMLAudioElement | null>(null);
+  function speak(index: number) {
+    let audio = voice.current;
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = "auto";
+      voice.current = audio;
+    }
+    const clip = introClip(index, INTRO[index].speaker);
+    if (audio.dataset.clip === clip) return;
+    audio.dataset.clip = clip;
+    audio.src = clip;
+    // A browser that still blocks the sound just stays silent; the words are on the screen.
+    audio.play().catch(() => {});
+  }
+  useEffect(() => {
+    if (flow.step === "intro") {
+      speak(flow.index);
+      return;
+    }
+    const audio = voice.current;
+    if (audio) {
+      audio.pause();
+      delete audio.dataset.clip;
+    }
+  }, [flow.step, flow.index]);
+  useEffect(() => () => voice.current?.pause(), []);
+
   // The typewriter: one character at a time, never with reduced motion.
   useEffect(() => {
     if (flow.step !== "intro" || reduced) return;
@@ -111,7 +143,10 @@ export function CourtHome({
         {flow.step === "title" ? (
           <TitleScene
             headingRef={titleRef}
-            onEnter={() => dispatch({ type: "enter", instant: reduced })}
+            onEnter={() => {
+              speak(0);
+              dispatch({ type: "enter", instant: reduced });
+            }}
             onSkip={() => dispatch({ type: "skip" })}
           />
         ) : flow.step === "intro" ? (
@@ -130,7 +165,10 @@ export function CourtHome({
             text={initialText}
             version={version}
             onVersionChange={setVersion}
-            onHearAgain={() => dispatch({ type: "again", instant: reduced })}
+            onHearAgain={() => {
+              speak(0);
+              dispatch({ type: "again", instant: reduced });
+            }}
             headingRef={choiceRef}
           />
         )}
