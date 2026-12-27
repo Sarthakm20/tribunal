@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from "react";
-import { Dock, JudgesBench, RoomBackdrop } from "@/components/throne-room";
+import type { ReactNode } from "react";
+
 
 /**
  * The court behind the home page (decisions 0013, 0014): a medieval court of
@@ -19,21 +19,12 @@ export function Hall({
   className?: string;
   art?: ReactNode;
 }) {
-  const p = `hall${useId().replace(/:/g, "")}`;
+
   return (
     <div className={`hall${className ? ` ${className}` : ""}`}>
       <div className="hall-art" aria-hidden="true">
         {art ?? (
-          <svg
-            className="hall-room"
-            viewBox="0 0 800 450"
-            preserveAspectRatio="xMidYMid slice"
-            focusable="false"
-          >
-            <RoomBackdrop p={p} />
-            <JudgesBench />
-            <Dock />
-          </svg>
+          <div className="hall-room courtroom-backdrop" />
         )}
         <div className={`hall-shade${dim ? " hall-shade-on" : ""}`} />
       </div>
