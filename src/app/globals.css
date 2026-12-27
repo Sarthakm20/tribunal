@@ -1081,3 +1081,49 @@ body { background: #10151d; }
 .seat-prosecution .alcove { background: linear-gradient(250deg,#826477 0 32%,#463547 32%); }
 .dialogue, .version-card { background: #202633; }
 .speaker-chip { background: #36445b; }
+
+
+/* Portrait-first preview: give the speaker the panel, not a tiny seat. */
+.intro-stage:has(.stage-figure) {
+  min-height: clamp(17rem, 42dvh, 35rem);
+}
+.intro-stage-inner:has(.stage-figure) {
+  align-items: stretch;
+}
+.intro-stage-inner > .stage-figure {
+  position: relative;
+  width: min(100%, 44rem);
+  height: 100%;
+  min-height: 0;
+  justify-content: flex-end;
+  isolation: isolate;
+}
+.stage-figure::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 3px solid #101019;
+  background: radial-gradient(ellipse at 50% 35%, #74849a 0%, #39465c 38%, #171d2a 78%);
+  box-shadow: inset 0 0 0 2px #677084;
+}
+.stage-figure .figure-stage {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+.stage-figure .sign-slot {
+  position: absolute;
+  top: .3rem;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.stage-figure .stage-ledge { width: 100%; }
+.intro .dialogue { margin-top: 1.2rem; }
+@media (max-width: 639px) {
+  .intro-stage:has(.stage-figure) { min-height: clamp(15rem, 39dvh, 26rem); }
+  .intro .dialogue { padding: 1.5rem .9rem .8rem; }
+}
