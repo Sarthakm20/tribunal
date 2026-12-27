@@ -1,7 +1,6 @@
 """Operator tooling: make the character voices (decision: owner approved the samples on Dec 27).
 
 Writes, from the Kokoro v1.0 model files (kokoro-onnx release "model-files-v1.0"):
-  public/voices/<key>.bin        each character's blended voice, for the browser (510 x 256 float32)
   public/audio/intro/NN-<key>.mp3 each intro line, read in its character's voice
 
 Usage: python make_voices.py <kokoro-v1.0.onnx> <voices-v1.0.bin> <intro.json> <repo root>
@@ -35,11 +34,7 @@ CAST = {
     "judge-c": (blend(("bf_isabella", .6), ("bf_alice", .4)), 0.90, 0.98, "preserved", CLEAR),
 }
 
-os.makedirs(f"{root}/public/voices", exist_ok=True)
 os.makedirs(f"{root}/public/audio/intro", exist_ok=True)
-for key, (style, *_rest) in CAST.items():
-    np.asarray(style, dtype=np.float32).reshape(510, 256).tofile(f"{root}/public/voices/{key}.bin")
-    print("voice", key)
 
 intro = json.load(open(intro_path))
 for i, entry in enumerate(intro):

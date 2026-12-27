@@ -5,7 +5,6 @@ import { PlainState } from "@/components/agent-status";
 import { Argument } from "@/components/arguments";
 import { artStyle } from "@/components/portrait";
 import { Ruling } from "@/components/rulings";
-import { VoiceButton } from "@/components/voice-button";
 import {
   ADVOCATE_KEYS,
   JUDGE_KEYS,
@@ -24,8 +23,6 @@ import {
   opinionCount,
 } from "@/lib/view/run-story";
 import { agentModelLine } from "@/lib/view/run-state";
-import { voiceEngine } from "@/lib/voice/engine";
-import { advocateScript, judgeScript } from "@/lib/voice/script";
 
 const THRONE = { "--art": 'url("/art/throne-room.webp")' } as CSSProperties;
 
@@ -69,33 +66,6 @@ export function RunStory({
     headingRef.current?.focus();
   }, [index]);
 
-  // The voices: the model loads while the advocates prepare, and the opinion
-  // on screen and the next one are voiced as soon as their text is in, in
-  // the same voice the character used in the introduction.
-  useEffect(() => {
-    const engine = voiceEngine();
-    engine.prepare();
-    return () => engine.pause();
-  }, []);
-  useEffect(() => {
-    voiceEngine().pause();
-  }, [index]);
-  useEffect(() => {
-    const engine = voiceEngine();
-    for (const i of [index, index + 1]) {
-      const at = STORY[i];
-      if (!at || (at.kind !== "advocate" && at.kind !== "judge")) continue;
-      const agent = run.agents.find((a) => a.key === at.key);
-      if (!agent) continue;
-      const state = describeAgent(agent, null);
-      if (state.kind === "advocate_ok") {
-        engine.request(voiceId(run.id, at.key), at.key, advocateScript(state.output));
-      } else if (state.kind === "judge_ok") {
-        engine.request(voiceId(run.id, at.key), at.key, judgeScript(state.output));
-      }
-    }
-  }, [index, run.agents, run.id]);
-
   const open = canGoNext(index, run.agents);
   const label = nextLabel(index, run.agents, roster);
   const count = opinionCount(index);
@@ -117,7 +87,6 @@ export function RunStory({
           />
         ) : step.kind === "advocate" || step.kind === "judge" ? (
           <Opinion
-            voice={voiceId(run.id, step.key)}
             stepKey={step.key}
             agent={run.agents.find((a) => a.key === step.key)}
             version={run.version}
@@ -297,12 +266,7 @@ function Preparing({
 }
 
 /** One opinion on its own page: the speaker's art, then the whole answer. */
-function voiceId(runId: string, key: string): string {
-  return `${runId}:${key}`;
-}
-
 function Opinion({
-  voice,
   stepKey,
   agent,
   version,
@@ -312,8 +276,6 @@ function Opinion({
   headingRef,
   onShowRaw,
 }: {
-  /** The opinion's place in the voice engine. */
-  voice: string;
   stepKey: AdvocateKey | JudgeKey;
   agent: AgentView | undefined;
   version: RunView["version"];
@@ -360,9 +322,6 @@ function Opinion({
       <div className="record-card story-body mt-5 p-5 sm:p-6">
         {modelLine ? (
           <p className="text-muted mb-3 wrap-anywhere">{modelLine}</p>
-        ) : null}
-        {state?.kind === "advocate_ok" || state?.kind === "judge_ok" ? (
-          <VoiceButton id={voice} name={name} />
         ) : null}
         {state === null ? null : state.kind === "advocate_ok" ? (
           <Argument output={state.output} expanded />
