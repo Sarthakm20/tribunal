@@ -128,6 +128,13 @@ describe("the home page steps", () => {
     expect(flowReducer(flow, { type: "skip" }).step).toBe("choice");
   });
 
+  it("goes back to the title screen from any step (the top bar's name)", () => {
+    const intro: Flow = { step: "intro", index: 4, revealed: 3 };
+    expect(flowReducer(intro, { type: "home" })).toEqual(INITIAL_FLOW);
+    const choice: Flow = { step: "choice", index: 8, revealed: 50 };
+    expect(flowReducer(choice, { type: "home" })).toEqual(INITIAL_FLOW);
+  });
+
   it("starts the introduction again from the choice", () => {
     const flow: Flow = { step: "choice", index: 8, revealed: 50 };
     expect(flowReducer(flow, { type: "again", instant })).toEqual({

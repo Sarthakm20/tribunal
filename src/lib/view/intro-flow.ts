@@ -20,6 +20,7 @@ export type FlowAction =
   | { type: "continue"; instant: boolean }
   | { type: "back" }
   | { type: "skip" }
+  | { type: "home" }
   | { type: "again"; instant: boolean }
   | { type: "tick"; amount: number };
 
@@ -81,6 +82,9 @@ export function flowReducer(flow: Flow, action: FlowAction): Flow {
 
     case "skip":
       return { ...flow, step: "choice" };
+
+    case "home":
+      return INITIAL_FLOW;
 
     case "tick":
       if (flow.step !== "intro") return flow;

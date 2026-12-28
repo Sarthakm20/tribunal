@@ -8,6 +8,7 @@ import {
   questionOf,
   runHeading,
   runListStatus,
+  splitRunList,
   agentModelLine,
   runModel,
   versionLine,
@@ -202,5 +203,32 @@ describe("questionOf and formatUtc", () => {
 
   it("formats a date the same way everywhere", () => {
     expect(formatUtc("2026-12-24T14:05:30.000Z")).toBe("2026-12-24 14:05 UTC");
+  });
+});
+
+describe("splitRunList", () => {
+  const item = (id: string, status: "complete" | "failed" | "running") => ({
+    id,
+    createdAt: "2026-12-28T10:00:00.000Z",
+    caseId: "TRB-JS-001",
+    version: "one-model" as const,
+    status,
+    verdicts: null,
+  });
+
+  it("puts complete runs first, failed runs apart, and leaves out running ones", () => {
+    const { complete, failed } = splitRunList([
+      item("a", "complete"),
+      item("b", "failed"),
+      item("c", "running"),
+      item("d", "complete"),
+      item("e", "failed"),
+    ]);
+    expect(complete.map((r) => r.id)).toEqual(["a", "d"]);
+    expect(failed.map((r) => r.id)).toEqual(["b", "e"]);
+  });
+
+  it("returns two empty lists for no runs", () => {
+    expect(splitRunList([])).toEqual({ complete: [], failed: [] });
   });
 });

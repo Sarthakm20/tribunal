@@ -9,6 +9,7 @@ export const CONNECTION_LOST = "Connection lost. Trying again.";
 export const NO_RUN = "No run with this id";
 
 export const NO_RUNS_YET = "No runs yet.";
+export const NO_COMPLETE_RUNS_YET = "No complete runs yet.";
 
 export const VERSION_1_LINE = "Version 1: one LLM plays all 7 participants";
 

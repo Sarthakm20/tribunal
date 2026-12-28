@@ -1,6 +1,6 @@
 import { ADVOCATE_KEYS } from "../assets/keys";
 import { parseChargeSheet } from "../charge-sheet/parse";
-import type { AgentView, RunView } from "../runs/service";
+import type { AgentView, RunListItem, RunView } from "../runs/service";
 import { shortName, type Roster } from "./roster";
 import { VERSION_1_LINE, VERSION_2_LINE } from "./text";
 
@@ -62,6 +62,21 @@ export function runHeading(run: RunView, roster: Roster): RunHeading {
         agent: shortName(roster, a.key),
         reason: a.error ?? "The agent failed for an unknown reason",
       })),
+  };
+}
+
+/**
+ * The past runs page lists complete runs first and keeps failed runs in a
+ * closed section below them. Runs still going appear in neither, so the list
+ * holds only finished runs. Each part keeps the order it was given (newest first).
+ */
+export function splitRunList(runs: readonly RunListItem[]): {
+  complete: RunListItem[];
+  failed: RunListItem[];
+} {
+  return {
+    complete: runs.filter((r) => r.status === "complete"),
+    failed: runs.filter((r) => r.status === "failed"),
   };
 }
 

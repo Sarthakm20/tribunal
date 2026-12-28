@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useEffect,
   useReducer,
@@ -20,6 +19,7 @@ import { Sign } from "@/components/seat";
 import { ADVOCATE_KEYS, type AdvocateKey } from "@/lib/assets/keys";
 import type { Version } from "@/lib/models";
 import { INTRO } from "@/lib/view/intro";
+import { HOME_EVENT, SKIP_EVENT, takeSkipRequest } from "@/lib/view/site-nav";
 import type { Roster } from "@/lib/view/roster";
 import {
   INITIAL_FLOW,
@@ -65,6 +65,20 @@ export function CourtHome({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
   const choiceRef = useRef<HTMLHeadingElement>(null);
+
+  // The top bar's "The Tribunal" and "Skip to the case" act on this page
+  // without reloading it; a skip asked from another page waits in session storage.
+  useEffect(() => {
+    const home = () => dispatch({ type: "home" });
+    const skip = () => dispatch({ type: "skip" });
+    window.addEventListener(HOME_EVENT, home);
+    window.addEventListener(SKIP_EVENT, skip);
+    if (takeSkipRequest()) skip();
+    return () => {
+      window.removeEventListener(HOME_EVENT, home);
+      window.removeEventListener(SKIP_EVENT, skip);
+    };
+  }, []);
 
   // Move focus when the step changes (not on the first render).
   const previousStep = useRef(flow.step);
@@ -147,7 +161,6 @@ export function CourtHome({
               speak(0);
               dispatch({ type: "enter", instant: reduced });
             }}
-            onSkip={() => dispatch({ type: "skip" })}
           />
         ) : flow.step === "intro" ? (
           <IntroScene
@@ -180,11 +193,9 @@ export function CourtHome({
 function TitleScene({
   headingRef,
   onEnter,
-  onSkip,
 }: {
   headingRef: React.Ref<HTMLHeadingElement>;
   onEnter: () => void;
-  onSkip: () => void;
 }) {
   // The picture is the cover; this is the caption slab in its lower third.
   return (
@@ -202,9 +213,6 @@ function TitleScene({
         >
           The Final Judgment
         </h1>
-        <p className="font-display cover-subtitle">
-          The Tribunal of Case TRB-JS-001
-        </p>
         <div className="cover-row">
           <p className="cover-sentence">
             Four advocates argue. Three judges rule alone. The final judgment is
@@ -213,12 +221,6 @@ function TitleScene({
           <button type="button" className="primary-button" onClick={onEnter}>
             Enter the court
           </button>
-          <p className="cover-links">
-            <button type="button" className="link-button" onClick={onSkip}>
-              Skip to the case
-            </button>
-            <Link href="/runs">Past runs</Link>
-          </p>
         </div>
       </div>
     </>
