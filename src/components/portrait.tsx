@@ -3,10 +3,10 @@ import type { FigureKey } from "./figure";
 
 /**
  * The owner's own character art, one file per participant. The three judge
- * files are cut from the courtroom art. The Herald has no art yet, so it keeps
- * the drawn figure.
+ * files are cut from the courtroom art.
  */
 export const PORTRAITS: Partial<Record<FigureKey, string>> = {
+  herald: "/art/herald.webp",
   "jon-snow": "/art/jon-snow.webp",
   "tyrion-lannister": "/art/tyrion-lannister.webp",
   "daenerys-targaryen": "/art/daenerys-targaryen.webp",

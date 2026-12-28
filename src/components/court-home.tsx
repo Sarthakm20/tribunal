@@ -129,8 +129,11 @@ export function CourtHome({
       art={
         flow.step === "title" ? (
           <EntranceArt />
-        ) : flow.step === "intro" && hasPortrait(INTRO[flow.index].speaker) ? (
-          // Behind a speaker: a soft wash of that speaker's own art, not the bench.
+        ) : flow.step === "intro" &&
+          flow.index > 0 &&
+          hasPortrait(INTRO[flow.index].speaker) ? (
+          // Behind a speaker: a soft wash of that speaker's own art, not the
+          // bench. The Herald's first speech keeps the court behind it.
           <div
             key={INTRO[flow.index].speaker}
             className="hall-room hall-speaker"
