@@ -8,6 +8,7 @@ import {
   handleGetRun,
   handleRunAgent,
   MAX_BODY_CHARACTERS,
+  RUN_ALREADY_GOING,
 } from "./api";
 import {
   CHARGE_SHEET,
@@ -35,6 +36,17 @@ async function created(): Promise<string> {
 }
 
 describe("POST /api/runs", () => {
+  it("409, and no new run, while another run is still going", async () => {
+    const first = await created();
+    const res = await handleCreateRun(deps, body(CHARGE_SHEET));
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      errors: [RUN_ALREADY_GOING],
+      activeRunId: first,
+    });
+    expect(await db.select().from(runs)).toHaveLength(1);
+  });
+
   it("201 with the run id for a valid sheet", async () => {
     const res = await handleCreateRun(deps, body(CHARGE_SHEET));
     expect(res.status).toBe(201);

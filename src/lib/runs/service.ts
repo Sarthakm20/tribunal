@@ -184,6 +184,48 @@ function isAdvocate(key: AgentKey): key is AdvocateKey {
   return (ADVOCATE_KEYS as readonly string[]).includes(key);
 }
 
+/**
+ * Carries a run on without the browser (SPEC 6.1): the 4 advocates in
+ * parallel, then, if all 4 are ok, the 3 judges in parallel. It goes through
+ * runAgent, so an agent the run page already started is not started twice,
+ * and a judge is still refused unless all 4 advocates are ok.
+ */
+export async function continueRun(deps: RunDeps, runId: string): Promise<void> {
+  await Promise.all(ADVOCATE_KEYS.map((key) => runAgent(deps, runId, key)));
+  const rows = await findAgents(deps.db, runId);
+  if (!advocatesAllOk(rows.map(toStatusInput))) return;
+  await Promise.all(JUDGE_KEYS.map((key) => runAgent(deps, runId, key)));
+}
+
+/** A run counts as going for this long after it was created, at most. */
+export const ACTIVE_RUN_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * The newest run that is still going, if it was started in the last
+ * ACTIVE_RUN_WINDOW_MS. Older unfinished runs (left before this change, or
+ * cut off by the host) do not block a new run.
+ */
+export async function findActiveRun(
+  deps: Pick<RunDeps, "db" | "now">,
+): Promise<{ id: string; createdAt: string } | null> {
+  const now = deps.now();
+  const recent = (await findNewestRuns(deps.db, 5)).filter(
+    (r) => now - r.createdAt.getTime() < ACTIVE_RUN_WINDOW_MS,
+  );
+  if (recent.length === 0) return null;
+  const summaries = await findAgentSummaries(
+    deps.db,
+    recent.map((r) => r.id),
+  );
+  for (const run of recent) {
+    const mine = summaries.filter((s) => s.runId === run.id).map(toStatusInput);
+    if (deriveRunStatus(mine, now) === "running") {
+      return { id: run.id, createdAt: run.createdAt.toISOString() };
+    }
+  }
+  return null;
+}
+
 // ---- read ----
 
 export async function getRun(

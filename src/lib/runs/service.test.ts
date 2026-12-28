@@ -6,8 +6,11 @@ import { loadChargeSheetText } from "../assets/load";
 import { createOpenRouterClient } from "../llm/openrouter";
 import { SEVEN_MODELS, type Version } from "../models";
 import {
+  ACTIVE_RUN_WINDOW_MS,
   AGENT_KEYS,
+  continueRun,
   createRun,
+  findActiveRun,
   getRun,
   listRuns,
   runAgent,
@@ -582,5 +585,60 @@ describe("getRun and listRuns", () => {
     const deps = makeDeps(db, fakeClient(happyResponder()));
     for (let i = 0; i < 52; i++) await newRun(deps);
     expect(await listRuns(deps)).toHaveLength(50);
+  });
+});
+
+describe("continueRun: the run finishes without the page (SPEC 6.1)", () => {
+  it("runs the 4 advocates, then the 3 judges, and the run is complete", async () => {
+    const client = fakeClient(happyResponder());
+    const deps = makeDeps(db, client);
+    const id = await newRun(deps);
+    await continueRun(deps, id);
+    const run = await getRun(deps, id);
+    expect(run?.status).toBe("complete");
+    expect(client.calls).toHaveLength(7);
+  });
+
+  it("starts nothing twice when the page already ran the advocates", async () => {
+    const client = fakeClient(happyResponder());
+    const deps = makeDeps(db, client);
+    const id = await newRun(deps);
+    await runAdvocates(deps, id);
+    await Promise.all([continueRun(deps, id), continueRun(deps, id)]);
+    expect(client.calls).toHaveLength(7);
+    expect((await getRun(deps, id))?.status).toBe("complete");
+  });
+
+  it("starts no judge when an advocate failed", async () => {
+    const happy = happyResponder();
+    const client = fakeClient((call, i) =>
+      call.who === "jon-snow" ? ok("not json") : happy(call, i),
+    );
+    const deps = makeDeps(db, client);
+    const id = await newRun(deps);
+    await continueRun(deps, id);
+    const run = await getRun(deps, id);
+    expect(run?.status).toBe("failed");
+    const judges = run?.agents.filter((a) => a.role === "judge") ?? [];
+    expect(judges.every((j) => j.status !== "ok")).toBe(true);
+    expect(client.calls.some((c) => c.who.startsWith("judge"))).toBe(false);
+  });
+});
+
+describe("findActiveRun: one run at a time", () => {
+  it("finds a run that is still going and none once it is complete", async () => {
+    const deps = makeDeps(db, fakeClient(happyResponder()));
+    deps.clock.t = Date.now();
+    const id = await newRun(deps);
+    expect((await findActiveRun(deps))?.id).toBe(id);
+    await continueRun(deps, id);
+    expect(await findActiveRun(deps)).toBeNull();
+  });
+
+  it("ignores an unfinished run older than the window", async () => {
+    const deps = makeDeps(db, fakeClient(happyResponder()));
+    await newRun(deps);
+    deps.clock.t = Date.now() + ACTIVE_RUN_WINDOW_MS + 60_000;
+    expect(await findActiveRun(deps)).toBeNull();
   });
 });

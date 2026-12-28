@@ -174,14 +174,14 @@ Git repository: github.com/Sarthakm20/tribunal
 
 Each agent call is its **own HTTP request** to the server, so no single request runs 7 LLM calls and none hits the host's time limit.
 
-1. `POST /api/runs` — validate the charge sheet (FR-1.2); create the run and 7 agent rows (`pending`); return the run id.
-2. The run page calls `POST /api/runs/{id}/agents/{key}` for the 4 advocates in parallel.
-3. When all 4 are `ok`, the page calls the same endpoint for the 3 judges in parallel.
+1. `POST /api/runs` — validate the charge sheet (FR-1.2); refuse with HTTP 409 while another run started in the last 15 minutes is still going (one run at a time); create the run and 7 agent rows (`pending`); return the run id.
+2. After answering, the same request carries the run on by itself on the server: the 4 advocates in parallel, then, when all 4 are `ok`, the 3 judges in parallel. The run page also calls `POST /api/runs/{id}/agents/{key}` for the 4 advocates in parallel, as a backup.
+3. When all 4 are `ok`, the page calls the same endpoint for the 3 judges in parallel; each advocate request that finishes `ok` also starts the judges on the server once all 4 are `ok`.
 4. `GET /api/runs/{id}` returns the run with every agent's status and result; the page refreshes from it every 2 s while the run is `running`.
 
 The server, not the page, enforces the rules: the agent endpoint refuses a judge while any advocate is not `ok` (HTTP 409), is idempotent (calling it for an agent that is already `ok`/`failed`/`running` returns the stored state and makes no new LLM call), and builds every prompt from stored data only.
 
-If the user closes the tab mid-run, the run stays as it was; reopening the run page resumes it (calls the endpoint for any `pending` agents). Agents stuck in `running` follow FR-4.6.
+If the user closes the tab or leaves the page mid-run, the run finishes on the server by itself. Should the host cut the server's work short, the run stays as it was; reopening the run page resumes it (calls the endpoint for any `pending` agents). Agents stuck in `running` follow FR-4.6.
 
 ### 6.2 Data
 
@@ -216,7 +216,7 @@ The interface is specified here and judged against this text. It looks like a me
 4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
 5. **Run complete** — the 3 verdicts are on top; reasons and arguments below.
 6. **Run failed** — the run header says **Run failed**, names which agent failed and why; everything that succeeded is still shown.
-7. **Past runs (`/runs`)** — complete runs, newest first: date, case ID, version, run status, and the three verdicts listed by judge (A, B, C), never counted. Failed runs follow in a closed **Failed runs** section, newest first, with no verdicts, so a reviewer can still open each one. Runs still going stand above them in an **In progress** section; opening one carries it on (a run left before its judges started waits there).
+7. **Past runs (`/runs`)** — complete runs, newest first: date, case ID, version, run status, and the three verdicts listed by judge (A, B, C), never counted. Failed runs follow in a closed **Failed runs** section, newest first, with no verdicts, so a reviewer can still open each one. Runs still going stand above them in an **In progress** section; a run finishes by itself, and opening one shows its progress.
 8. **Unknown run id** — "No run with this id" and a link home.
 
 ### 7.2 Information hierarchy on the run page (DS-2)
@@ -246,6 +246,7 @@ The user does as little as the task needs: hear the introduction (optional), rea
 | Run complete | "Complete — 3 separate rulings" |
 | Past runs empty | "No runs yet." and a link to start one; with only failed runs, "No complete runs yet." above the closed **Failed runs** section |
 | Server/API key problem | The agent fails with the plain reason ("The server has no OpenRouter API key"). |
+| A run already going | Start the tribunal (and Run again) shows "A run is already going…" above the button and starts nothing |
 
 ## 8. Non-functional requirements
 
@@ -298,6 +299,7 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8 | 2026-12-29 | A run finishes on the server even when the page is left (§6.1). One run at a time: a new run is refused while another, started in the last 15 minutes, is still going. No change to prompts or outputs. |
 | 0.7 | 2026-12-29 | Title screen: no case line, **Enter the court** under the sentence; **Skip to the case** and **Past runs** in the top bar; **The Tribunal** returns to the title screen. Past runs: complete runs first, runs still going in an In progress section on top, failed runs in a closed section (§7.1). No change to runs, prompts or API. |
 | 0.6 | 2026-12-27 | The court is drawn as an original comic book: characters with faces, a medieval courtroom, a cover-style title screen (decision 0014). No change to runs, prompts or API. |
 | 0.5 | 2026-12-26 | The charge sheet is read-only on the page; seats with signs, a throne room and an opening scene (decision 0013). |
