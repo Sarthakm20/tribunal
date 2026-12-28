@@ -216,7 +216,7 @@ The interface is specified here and judged against this text. It looks like a me
 4. **Run page while running** — each of the 7 agents shows its status live. Advocates first, then judges.
 5. **Run complete** — the 3 verdicts are on top; reasons and arguments below.
 6. **Run failed** — the run header says **Run failed**, names which agent failed and why; everything that succeeded is still shown.
-7. **Past runs (`/runs`)** — complete runs, newest first: date, case ID, version, run status, and the three verdicts listed by judge (A, B, C), never counted. Failed runs follow in a closed **Failed runs** section, newest first, with no verdicts, so a reviewer can still open each one. Runs still going stand above them in an **In progress** section; a run finishes by itself, and opening one shows its progress.
+7. **Past runs (`/runs`)** — complete runs, newest first: date, case ID, version, run status, and the three verdicts listed by judge (A, B, C), never counted. Failed runs follow in a closed **Failed runs** section, newest first, with no verdicts, so a reviewer can still open each one. Runs still going stand above them in an **In progress** section; a run finishes by itself, and while any run is in progress the page reloads its list every 3 s, so a run moves to the complete or failed list as soon as it ends.
 8. **Unknown run id** — "No run with this id" and a link home.
 
 ### 7.2 Information hierarchy on the run page (DS-2)
@@ -299,7 +299,7 @@ Each line can be checked by someone other than the builder.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.8 | 2026-12-29 | A run finishes on the server even when the page is left (§6.1). One run at a time: a new run is refused while another, started in the last 15 minutes, is still going. No change to prompts or outputs. |
+| 0.8 | 2026-12-29 | A run finishes on the server even when the page is left (§6.1); Past runs updates itself while a run is in progress (§7.1). One run at a time: a new run is refused while another, started in the last 15 minutes, is still going. No change to prompts or outputs. |
 | 0.7 | 2026-12-29 | Title screen: no case line, **Enter the court** under the sentence; **Skip to the case** and **Past runs** in the top bar; **The Tribunal** returns to the title screen. Past runs: complete runs first, runs still going in an In progress section on top, failed runs in a closed section (§7.1). No change to runs, prompts or API. |
 | 0.6 | 2026-12-27 | The court is drawn as an original comic book: characters with faces, a medieval courtroom, a cover-style title screen (decision 0014). No change to runs, prompts or API. |
 | 0.5 | 2026-12-26 | The charge sheet is read-only on the page; seats with signs, a throne room and an opening scene (decision 0013). |

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RefreshWhile } from "@/components/refresh-while";
 import { JUDGE_SHORT_NAMES } from "@/lib/view/roster";
 import { loadRunList } from "@/lib/runs/page-data";
 import type { RunListItem } from "@/lib/runs/service";
@@ -71,6 +72,8 @@ export default async function PastRuns() {
   return (
     <div className="court-page">
       <h1 className="text-accent text-4xl font-bold sm:text-5xl">Past runs</h1>
+      {/* While a run is going, the list updates itself as runs finish. */}
+      <RefreshWhile active={running.length > 0} />
       {running.length > 0 ? (
         <section aria-labelledby="in-progress" className="mt-6 mb-10">
           <h2 id="in-progress" className="reading-caps text-xl">
