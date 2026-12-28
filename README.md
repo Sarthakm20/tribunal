@@ -1,12 +1,13 @@
 # The Tribunal
 
+**Open the app:** https://tribunal-five-tau.vercel.app (always the latest version on `main`)
+
 A decision is put before a panel of agents. Four advocates argue it — two defend, two prosecute. Three judges then rule **alone**, each by a different standard, and the app shows the three verdicts **side by side, never combined**. The final judgment stays with the reader.
 
 The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Targaryen? (HBO's *Game of Thrones*, up to Season 8, Episode 6.)
 
 Built for the Agentic Software Engineering course at Plaksha University by directing a coding agent: OpenCode for the first turn, then Claude Code (see [decision 0007](docs/decisions/0007-builder-claude-code.md)).
 
-- **Deployed app (always the latest version on `main`):** https://tribunal-five-tau.vercel.app
 - **Past runs, newest first (the latest run is at the top):** https://tribunal-five-tau.vercel.app/runs
 - **Status:** Both versions are built: one LLM for all 7 participants, or 7 LLMs, one for each. Both were run on the deployed app ([results and screenshots](docs/verification/live-check.md))
 
