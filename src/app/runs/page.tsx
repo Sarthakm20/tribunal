@@ -8,7 +8,11 @@ import {
   splitRunList,
   versionName,
 } from "@/lib/view/run-state";
-import { NO_COMPLETE_RUNS_YET, NO_RUNS_YET } from "@/lib/view/text";
+import {
+  IN_PROGRESS_NOTE,
+  NO_COMPLETE_RUNS_YET,
+  NO_RUNS_YET,
+} from "@/lib/view/text";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Past runs — The Tribunal" };
@@ -63,11 +67,20 @@ export default async function PastRuns() {
       </div>
     );
   }
-  const { complete, failed } = splitRunList(data.runs);
+  const { running, complete, failed } = splitRunList(data.runs);
   return (
     <div className="court-page">
       <h1 className="text-accent text-4xl font-bold sm:text-5xl">Past runs</h1>
-      {complete.length === 0 && failed.length === 0 ? (
+      {running.length > 0 ? (
+        <section aria-labelledby="in-progress" className="mt-6 mb-10">
+          <h2 id="in-progress" className="reading-caps text-xl">
+            In progress
+          </h2>
+          <p className="text-muted mt-1">{IN_PROGRESS_NOTE}</p>
+          <RunList runs={running} />
+        </section>
+      ) : null}
+      {running.length === 0 && complete.length === 0 && failed.length === 0 ? (
         <p className="mt-6">
           {NO_RUNS_YET} <Link href="/">Start one.</Link>
         </p>

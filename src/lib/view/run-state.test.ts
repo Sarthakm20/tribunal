@@ -216,19 +216,20 @@ describe("splitRunList", () => {
     verdicts: null,
   });
 
-  it("puts complete runs first, failed runs apart, and leaves out running ones", () => {
-    const { complete, failed } = splitRunList([
+  it("splits runs into running, complete and failed, keeping their order", () => {
+    const { running, complete, failed } = splitRunList([
       item("a", "complete"),
       item("b", "failed"),
       item("c", "running"),
       item("d", "complete"),
       item("e", "failed"),
     ]);
+    expect(running.map((r) => r.id)).toEqual(["c"]);
     expect(complete.map((r) => r.id)).toEqual(["a", "d"]);
     expect(failed.map((r) => r.id)).toEqual(["b", "e"]);
   });
 
   it("returns two empty lists for no runs", () => {
-    expect(splitRunList([])).toEqual({ complete: [], failed: [] });
+    expect(splitRunList([])).toEqual({ running: [], complete: [], failed: [] });
   });
 });

@@ -66,15 +66,17 @@ export function runHeading(run: RunView, roster: Roster): RunHeading {
 }
 
 /**
- * The past runs page lists complete runs first and keeps failed runs in a
- * closed section below them. Runs still going appear in neither, so the list
- * holds only finished runs. Each part keeps the order it was given (newest first).
+ * The past runs page shows runs still going on top (opening one picks it up
+ * again), then complete runs, and keeps failed runs in a closed section below.
+ * Each part keeps the order it was given (newest first).
  */
 export function splitRunList(runs: readonly RunListItem[]): {
+  running: RunListItem[];
   complete: RunListItem[];
   failed: RunListItem[];
 } {
   return {
+    running: runs.filter((r) => r.status === "running"),
     complete: runs.filter((r) => r.status === "complete"),
     failed: runs.filter((r) => r.status === "failed"),
   };
