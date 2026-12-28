@@ -6,7 +6,8 @@ The first case is **TRB-JS-001**: was Jon Snow justified in killing Daenerys Tar
 
 Built for the Agentic Software Engineering course at Plaksha University by directing a coding agent: OpenCode for the first turn, then Claude Code (see [decision 0007](docs/decisions/0007-builder-claude-code.md)).
 
-- **Deployed app:** https://tribunal-five-tau.vercel.app
+- **Deployed app (always the latest version on `main`):** https://tribunal-five-tau.vercel.app
+- **Past runs, newest first (the latest run is at the top):** https://tribunal-five-tau.vercel.app/runs
 - **Status:** Both versions are built: one LLM for all 7 participants, or 7 LLMs, one for each. Both were run on the deployed app ([results and screenshots](docs/verification/live-check.md))
 
 ## The two versions
